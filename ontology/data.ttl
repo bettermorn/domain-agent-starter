@@ -1,0 +1,200 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix : <http://example.org/dao#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# ===========================================================================
+# 样例实例（ABox）：依据 OA-CQ-v0.1 验收标准与 corpus 原文
+# 做法 B：每味药的剂量/炮制以「声明该组成的资源」（owl:Axiom）承载。
+# 命名空间暂沿用 http://example.org/dao# （与 ontology.ttl 一致）。
+# ===========================================================================
+
+# --------------------------- 方 Formula -----------------------------------
+:formulaGuizhiTang a :Formula ;
+    :name "桂枝汤" ;
+    :alias "桂枝法" ;
+    :source "483-伤寒论类方.txt:15; 479-伤寒贯珠集.txt:80; 474-伤寒论注.txt:288-289" .
+
+:formulaGuizhiJiaFuziTang a :Formula ;
+    :name "桂枝加附子汤" ;
+    :source "474-伤寒论注.txt:447; 483-伤寒论类方.txt:82-84" .
+
+:formulaGuizhiQuShaoyaoTang a :Formula ;
+    :name "桂枝去芍药汤" ;
+    :source "474-伤寒论注.txt:504; 479-伤寒贯珠集.txt:1159" .
+
+:formulaGuizhiJiaGegenTang a :Formula ;
+    :name "桂枝加葛根汤" ;
+    :note "条文 14 麻黄两版并列：原文版含麻黄（479:1444 '原方有麻黄三两'），林亿按语版不言麻黄（479:1446 '恐不加麻黄'；474:847 '旧本有麻黄者误'；483:278 '此汤成无己本有麻黄。非！'）；不裁决衍文。" ;
+    :source "479-伤寒贯珠集.txt:1433-1440,1444-1446; 474-伤寒论注.txt:825,846,847; 483-伤寒论类方.txt:276-281" .
+
+:formulaGegenTang a :Formula ;
+    :name "葛根汤" ;
+    :source "474-伤寒论注.txt:824,841-842; 479-伤寒贯珠集.txt:1433-1434,209-211" .
+
+:formulaMahuangTang a :Formula ;
+    :name "麻黄汤" ;
+    :source "474-伤寒论注.txt:642; 483-伤寒论类方.txt:312-320; 479-伤寒贯珠集.txt:159-160" .
+
+:formulaMahuangXingrenGancaoShigaoTang a :Formula ;
+    :name "麻黄杏仁甘草石膏汤" ;
+    :alias "麻黄杏子甘草石膏汤" , "麻杏甘石汤" ;
+    :source "479-伤寒贯珠集.txt:700,705-706; 483-伤寒论类方.txt:342; 474-伤寒论注.txt:791-792" .
+
+# --------------------------- 药 Herb ---------------------------------------
+:herbGuizhi a :Herb ; :name "桂枝" .
+:herbShaoyao a :Herb ; :name "芍药" .
+:herbGancao a :Herb ; :name "甘草" .
+:herbShengjiang a :Herb ; :name "生姜" .
+:herbDazao a :Herb ; :name "大枣" .
+:herbFuzi a :Herb ; :name "附子" .
+:herbMahuang a :Herb ; :name "麻黄" .
+:herbGegen a :Herb ; :name "葛根" .
+:herbXingren a :Herb ; :name "杏仁" ; :alias "杏子" .
+:herbShigao a :Herb ; :name "石膏" .
+
+# --------------------------- 特征 Feature ---------------------------------
+:featFares a :Feature ; :name "发热" .
+:featHanchu a :Feature ; :name "汗出" .
+:featEfeng a :Feature ; :name "恶风" .
+:featBiming a :Feature ; :name "鼻鸣" .
+:featGanou a :Feature ; :name "干呕" .
+:featWuhan a :Feature ; :name "无汗" .
+:featChuan a :Feature ; :name "喘" .
+:featHanchuErChuan a :Feature ; :name "汗出而喘" .
+:featWudaRe a :Feature ; :name "无大热" .
+:featFafanhHou a :Feature ; :name "发汗后" .
+:featXiazhihou a :Feature ; :name "下后" .
+
+# --------------------------- 条文 Clause ----------------------------------
+:clause12 a :Clause ;
+    :clauseNo 12 ;
+    :clauseText "太阳中风，阳浮而阴弱，阳浮者热自发，阴弱者汗自出，啬啬恶寒，淅淅恶风，翕翕发热，鼻鸣干呕者，桂枝汤主之。" ;
+    :source "474-伤寒论注.txt:288-289" .
+
+:clause14 a :Clause ; :clauseNo 14 ;
+    :clauseText "太阳病，项背强几几，反汗出恶风者，桂枝加葛根汤主之。" ;
+    :source "479-伤寒贯珠集.txt:1433" .
+
+:clause20 a :Clause ; :clauseNo 20 ;
+    :clauseText "太阳病，发汗，遂漏不止，其人恶风，小便难，四肢微急，难以屈伸者，桂枝加附子汤主之。" ;
+    :source "474-伤寒论注.txt:447" .
+
+:clause21 a :Clause ; :clauseNo 21 ;
+    :clauseText "太阳病，下之后，脉促胸满者，桂枝去芍药汤主之。" ;
+    :source "474-伤寒论注.txt:504" .
+
+:clause31 a :Clause ; :clauseNo 31 ;
+    :clauseText "太阳病，项背强几几，无汗恶风者，葛根汤主之。" ;
+    :source "479-伤寒贯珠集.txt:1433-1434" .
+
+:clause35 a :Clause ; :clauseNo 35 ;
+    :clauseText "太阳病，头痛、发热、身疼、腰痛、骨节疼痛、恶风、无汗而喘者，麻黄汤主之。" ;
+    :source "474-伤寒论注.txt:642" .
+
+:clause42 a :Clause ; :clauseNo 42 ; :clauseText "" ; :source "语料待补（须见 474/483 原句）" .
+:clause63 a :Clause ; :clauseNo 63 ;
+    :clauseText "发汗后，不可更行桂枝汤，汗出而喘，无大热者，可与麻黄杏仁甘草石膏汤。" ;
+    :source "479-伤寒贯珠集.txt:700" .
+:clause162 a :Clause ; :clauseNo 162 ;
+    :clauseText "下后，不可更行桂枝汤，汗出而喘，无大热者，可与麻黄杏仁甘草石膏汤。" ;
+    :source "479-伤寒贯珠集.txt:1199" .
+:clause234 a :Clause ; :clauseNo 234 ; :clauseText "" ; :source "语料待补" .
+:clause276 a :Clause ; :clauseNo 276 ; :clauseText "" ; :source "语料待补" .
+:clause372 a :Clause ; :clauseNo 372 ; :clauseText "" ; :source "语料待补" .
+:clause387 a :Clause ; :clauseNo 387 ; :clauseText "" ; :source "语料待补" .
+
+# ---------------- 组成（做法 B：剂量/炮制挂在重言式声明上） -----------------
+:formulaGuizhiTang :composedOf :herbGuizhi , :herbShaoyao , :herbGancao , :herbShengjiang , :herbDazao .
+
+_:cSg a owl:Axiom ;
+    owl:annotatedSource :formulaGuizhiTang ; owl:annotatedProperty :composedOf ; owl:annotatedTarget :herbGuizhi ;
+    :dose "三两" ; :preparation "去皮" ; :source "483-伤寒论类方.txt:15" .
+_:cSg2 a owl:Axiom ;
+    owl:annotatedSource :formulaGuizhiTang ; owl:annotatedProperty :composedOf ; owl:annotatedTarget :herbShaoyao ;
+    :dose "三两" ; :source "483-伤寒论类方.txt:15" .
+_:cSg3 a owl:Axiom ;
+    owl:annotatedSource :formulaGuizhiTang ; owl:annotatedProperty :composedOf ; owl:annotatedTarget :herbGancao ;
+    :dose "二两" ; :preparation "炙" ; :source "483-伤寒论类方.txt:15" .
+_:cSg4 a owl:Axiom ;
+    owl:annotatedSource :formulaGuizhiTang ; owl:annotatedProperty :composedOf ; owl:annotatedTarget :herbShengjiang ;
+    :dose "三两" ; :preparation "切" ; :source "483-伤寒论类方.txt:15" .
+_:cSg5 a owl:Axiom ;
+    owl:annotatedSource :formulaGuizhiTang ; owl:annotatedProperty :composedOf ; owl:annotatedTarget :herbDazao ;
+    :dose "十二枚" ; :preparation "擘" ; :source "483-伤寒论类方.txt:15" .
+
+:formulaMahuangTang :composedOf :herbMahuang , :herbGuizhi , :herbGancao , :herbXingren .
+:formulaMahuangXingrenGancaoShigaoTang :composedOf :herbMahuang , :herbXingren , :herbGancao , :herbShigao .
+:formulaGegenTang :composedOf :herbGegen , :herbMahuang , :herbShengjiang , :herbGuizhi , :herbShaoyao , :herbGancao , :herbDazao .
+:formulaGuizhiJiaGegenTang :composedOf :herbGegen , :herbGuizhi , :herbShaoyao , :herbGancao , :herbShengjiang , :herbDazao .
+:formulaGuizhiQuShaoyaoTang :composedOf :herbGuizhi , :herbGancao , :herbShengjiang , :herbDazao .
+:formulaGuizhiJiaFuziTang :composedOf :herbGuizhi , :herbShaoyao , :herbGancao , :herbShengjiang , :herbDazao , :herbFuzi .
+
+# --------------------------- 加减 modifies ---------------------------------
+_:mFuzi a owl:Axiom ;
+    owl:annotatedSource :formulaGuizhiJiaFuziTang ; owl:annotatedProperty :modifies ; owl:annotatedTarget :formulaGuizhiTang ;
+    :addedHerb "附子" ; :addedDose "一枚" ; :note "炮去皮破八片" ; :source "474-伤寒论注.txt:447; 483-伤寒论类方.txt:84" .
+_:mShaoyao a owl:Axiom ;
+    owl:annotatedSource :formulaGuizhiQuShaoyaoTang ; owl:annotatedProperty :modifies ; owl:annotatedTarget :formulaGuizhiTang ;
+    :removedHerb "芍药" ; :source "479-伤寒贯珠集.txt:1159; 483-伤寒论类方.txt:106-112" .
+
+:formulaGuizhiJiaFuziTang :modifies :formulaGuizhiTang .
+:formulaGuizhiQuShaoyaoTang :modifies :formulaGuizhiTang .
+:formulaGuizhiJiaGegenTang :modifies :formulaGuizhiTang .
+
+# --------------------------- 鉴别 contrastsWith + Feature -------------------
+:formulaGuizhiJiaGegenTang :contrastsWith :formulaGegenTang .
+_:dGegen a owl:Axiom ;
+    owl:annotatedSource :formulaGuizhiJiaGegenTang ; owl:annotatedProperty :contrastsWith ; owl:annotatedTarget :formulaGegenTang ;
+    :differentiator "有汗（汗出恶风） vs 无汗（无汗恶风）" ;
+    :note "条文 14 林亿按语并列：原文版含麻黄三两，林亿按语版不言麻黄；不裁决衍文。" ;
+    :source "479-伤寒贯珠集.txt:1433-1434,1444-1446" .
+
+:formulaMahuangTang :contrastsWith :formulaGuizhiTang .
+_:dMahuang a owl:Axiom ;
+    owl:annotatedSource :formulaMahuangTang ; owl:annotatedProperty :contrastsWith ; owl:annotatedTarget :formulaGuizhiTang ;
+    :differentiator "无汗而喘 vs 汗出恶风" ;
+    :source "474-伤寒论注.txt:642; 474-伤寒论注.txt:288-289" .
+
+# --------------------------- 主治 treats / 条文主症 -------------------------
+:formulaGuizhiTang :treats :featFares , :featHanchu , :featEfeng , :featBiming , :featGanou .
+:featFares :note "主治条文12" ; :source "474-伤寒论注.txt:288-289" .
+:featHanchu :note "主治条文12" ; :source "474-伤寒论注.txt:288-289" .
+:featEfeng :note "主治条文12" ; :source "474-伤寒论注.txt:288-289" .
+:featBiming :note "主治条文12" ; :source "474-伤寒论注.txt:288-289" .
+:featGanou :note "主治条文12" ; :source "474-伤寒论注.txt:288-289" .
+
+:clause12 :symptomOfClause :featFares , :featHanchu , :featEfeng , :featBiming , :featGanou .
+:formulaMahuangTang :treats :featWuhan , :featChuan , :featFares , :featEfeng .
+
+# --------------------------- 禁忌 contraindicatedFor -----------------------
+:formulaGuizhiTang :contraindicatedFor :featHanchuErChuan , :featWudaRe , :featFafanhHou .
+:featHanchuErChuan :note "不可更行桂枝汤" ; :source "479-伤寒贯珠集.txt:700" .
+:featWudaRe :note "不可更行桂枝汤" ; :source "479-伤寒贯珠集.txt:700" .
+:featFafanhHou :note "不可更行桂枝汤（发汗后）" ; :source "479-伤寒贯珠集.txt:700" .
+:formulaMahuangXingrenGancaoShigaoTang :note "可与此方（替代方）：'可与麻黄杏仁甘草石膏汤'（479:700）" .
+
+# --------------------------- 条文引用 citedIn -------------------------------
+:formulaGuizhiTang :citedIn :clause12 , :clause42 , :clause234 , :clause276 , :clause372 , :clause387 , :clause63 .
+_:ci12 a owl:Axiom ; owl:annotatedSource :formulaGuizhiTang ; owl:annotatedProperty :citedIn ; owl:annotatedTarget :clause12 ; :isMainTreatment true .
+_:ci42 a owl:Axiom ; owl:annotatedSource :formulaGuizhiTang ; owl:annotatedProperty :citedIn ; owl:annotatedTarget :clause42 ; :isMainTreatment true .
+_:ci234 a owl:Axiom ; owl:annotatedSource :formulaGuizhiTang ; owl:annotatedProperty :citedIn ; owl:annotatedTarget :clause234 ; :isMainTreatment true .
+_:ci276 a owl:Axiom ; owl:annotatedSource :formulaGuizhiTang ; owl:annotatedProperty :citedIn ; owl:annotatedTarget :clause276 ; :isMainTreatment true .
+_:ci372 a owl:Axiom ; owl:annotatedSource :formulaGuizhiTang ; owl:annotatedProperty :citedIn ; owl:annotatedTarget :clause372 ; :isMainTreatment true .
+_:ci387 a owl:Axiom ; owl:annotatedSource :formulaGuizhiTang ; owl:annotatedProperty :citedIn ; owl:annotatedTarget :clause387 ; :isMainTreatment true .
+_:ci63 a owl:Axiom ; owl:annotatedSource :formulaGuizhiTang ; owl:annotatedProperty :citedIn ; owl:annotatedTarget :clause63 ; :isMainTreatment false .
+
+:formulaGuizhiJiaFuziTang :citedIn :clause20 .
+:formulaGuizhiQuShaoyaoTang :citedIn :clause21 .
+:formulaGuizhiJiaGegenTang :citedIn :clause14 .
+:formulaGegenTang :citedIn :clause31 .
+:formulaMahuangTang :citedIn :clause35 .
+:formulaMahuangXingrenGancaoShigaoTang :citedIn :clause63 , :clause162 .
+
+# --------------------------- 证候 Pattern（预留） ---------------------------
+:patternGuizhiZheng a :Pattern ;
+    :name "桂枝证" ;
+    :alias "桂枝症" , "桂枝汤证" ;
+    :represents :formulaGuizhiTang ;
+    :note "访谈 T2 桂枝三义：药/方/证分属三类；CQ 暂不直接查询。" .

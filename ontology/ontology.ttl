@@ -1,0 +1,176 @@
+@prefix : <http://example.org/dao#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/dao> a owl:Ontology ;
+    rdfs:label "桂枝汤类方教学本体" ;
+    rdfs:comment "赛道 B（桂枝汤类方）最小概念层：只承载回答 OA-CQ-v0.1 的语义，不建模流程步骤。" .
+
+# ===========================================================================
+# 一、类（5 个）
+# ===========================================================================
+
+:Formula a owl:Class ;
+    rdfs:label "方" ;
+    rdfs:comment "方剂节点，如桂枝汤、葛根汤；由药物组成，可加减、可鉴别、可主治条文。" .
+
+:Herb a owl:Class ;
+    rdfs:label "药" ;
+    rdfs:comment "药材节点，如桂枝、芍药、甘草。'桂枝' 作药时指中药材，与方名 '桂枝汤' 分属两类（访谈 T2）。" .
+
+:Feature a owl:Class ;
+    rdfs:label "症状与鉴别点" ;
+    rdfs:comment "症状、鉴别点或禁忌条件，如 汗出、无汗、喘、恶风；用于方剂鉴别与禁忌表达。" .
+
+:Clause a owl:Class ;
+    rdfs:label "条文" ;
+    rdfs:comment "《伤寒论》条文节点，以条号标识（如条文 12），承载原文与方剂引用关系。" .
+
+:Pattern a owl:Class ;
+    rdfs:label "证候" ;
+    rdfs:comment "证候节点，如桂枝证（访谈 T2 三义之一）；本版仅登记最小概念，不作为任何 CQ 的直接查询对象。" .
+
+# 声明类：做法 B 下承载逐条断言属性（剂量/炮制/鉴别点/是否主治）的资源
+:Statement a owl:Class ;
+    rdfs:label "声明" ;
+    rdfs:comment "断言资源（owl:Axiom）：承载某条关系的限定属性，如「桂枝汤 composedOf 桂枝」的 :dose、:preparation、:source。不是业务概念，只服务做法 B 的建模。" .
+
+# ===========================================================================
+# 二、对象属性
+# ===========================================================================
+
+:composedOf a owl:ObjectProperty ;
+    rdfs:label "组成" ;
+    rdfs:domain :Formula ;
+    rdfs:range :Herb ;
+    rdfs:comment "方由哪些药物组成（CQ-01）。逐味药的原文剂量/炮制/出处以声明资源（:Statement）承载：主张断言 = 声明资源 + :dose / :preparation / :source。" .
+
+:modifies a owl:ObjectProperty ;
+    rdfs:label "加减自" ;
+    rdfs:domain :Formula ;
+    rdfs:range :Formula ;
+    rdfs:comment "子方 → 母方的加减关系（CQ-02/03）；加/去的药物与剂量用 :addedHerb / :removedHerb / :addedDose / :removedDose 表达（访谈 T7 定 MODIFIES + added/removed）。" .
+
+:contrastsWith a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "与之鉴别" ;
+    rdfs:domain :Formula ;
+    rdfs:range :Formula ;
+    rdfs:comment "两方相互鉴别（CQ-04/05）；对称属性；鉴别点用 :differentiator 挂在声明资源上。" .
+
+:treats a owl:ObjectProperty ;
+    rdfs:label "主治" ;
+    rdfs:domain :Formula ;
+    rdfs:range :Feature ;
+    rdfs:comment "方剂主治的症状特征（CQ-06）；与 :symptomOfClause 联用可限定到具体条文的主症。" .
+
+:symptomOfClause a owl:ObjectProperty ;
+    rdfs:label "条文主症" ;
+    rdfs:domain :Clause ;
+    rdfs:range :Feature ;
+    rdfs:comment "条文的主症列表（CQ-06）：如条文 12 的主症为 发热、汗出、恶风、鼻鸣、干呕。" .
+
+:contraindicatedFor a owl:ObjectProperty ;
+    rdfs:label "禁忌用于" ;
+    rdfs:domain :Formula ;
+    rdfs:range :Feature ;
+    rdfs:comment "不可用该方的条件（CQ-07）；禁忌条件文本与条文见声明资源上的 :note / :source。" .
+
+:citedIn a owl:ObjectProperty ;
+    rdfs:label "被条文引用" ;
+    rdfs:domain :Formula ;
+    rdfs:range :Clause ;
+    rdfs:comment "方在条文中的引用（CQ-08）；是否为主治（'主之/宜' 而非顺带提及）用 :isMainTreatment 区分。" .
+
+:represents a owl:ObjectProperty ;
+    rdfs:label "对应证候" ;
+    rdfs:domain :Pattern ;
+    rdfs:range :Formula ;
+    rdfs:comment "证候与方的对应（如 桂枝证 → 桂枝汤）；本版仅作语义预留，不参与 CQ 查询。" .
+
+# ===========================================================================
+# 三、数据属性
+# ===========================================================================
+
+:name a owl:DatatypeProperty ;
+    rdfs:label "名称" ;
+    rdfs:domain :Formula, :Herb, :Feature, :Clause, :Pattern ;
+    rdfs:range xsd:string ;
+    rdfs:comment "标准名称（规范形）：方名、药名、症状名、证候名；CQ 查询用中文名匹配。" .
+
+:alias a owl:DatatypeProperty ;
+    rdfs:label "别名" ;
+    rdfs:domain :Formula, :Herb, :Feature ;
+    rdfs:range xsd:string ;
+    rdfs:comment "同义异写/别名：如「杏子」为「杏仁」之别名（冲突矩阵 #2）；「麻黄杏子甘草石膏汤」为「麻黄杏仁甘草石膏汤」别名。" .
+
+:dose a owl:DatatypeProperty ;
+    rdfs:label "原文剂量" ;
+    rdfs:domain :Statement ;
+    rdfs:range xsd:string ;
+    rdfs:comment "原文计量单位字符串（如 三两、十二枚、一枚、半斤），不换算现代克数（访谈 T8）。挂在组成声明资源上。" .
+
+:preparation a owl:DatatypeProperty ;
+    rdfs:label "炮制修治" ;
+    rdfs:domain :Statement ;
+    rdfs:range xsd:string ;
+    rdfs:comment "炮制/修治说明（如 去皮、炙、擘、炮去皮破八片）。按访谈遗留 #4 暂作属性；若老师裁定独立概念再拆。" .
+
+:addedHerb a owl:DatatypeProperty ;
+    rdfs:label "加减所加药物" ;
+    rdfs:domain :Statement ;
+    rdfs:range xsd:string ;
+    rdfs:comment "加减关系中所加的药物名（CQ-02），挂在 :modifies 的声明资源上。" .
+
+:removedHerb a owl:DatatypeProperty ;
+    rdfs:label "加减所去药物" ;
+    rdfs:domain :Statement ;
+    rdfs:range xsd:string ;
+    rdfs:comment "加减关系中所去的药物名（CQ-03），挂在 :modifies 的声明资源上。" .
+
+:addedDose a owl:DatatypeProperty ;
+    rdfs:label "加药剂量" ;
+    rdfs:domain :Statement ;
+    rdfs:range xsd:string ;
+    rdfs:comment "加减关系中所加药物的原文剂量（如 一枚、一两），挂在 :modifies 的声明资源上。" .
+
+:removedDose a owl:DatatypeProperty ;
+    rdfs:label "去药剂量" ;
+    rdfs:domain :Statement ;
+    rdfs:range xsd:string ;
+    rdfs:comment "加减关系中所去药物的原文剂量，挂在 :modifies 的声明资源上。" .
+
+:differentiator a owl:DatatypeProperty ;
+    rdfs:label "鉴别点" ;
+    rdfs:domain :Statement ;
+    rdfs:range xsd:string ;
+    rdfs:comment "两方鉴别的关键差异（如 有汗 vs 无汗，CQ-04/05），挂在 :contrastsWith 的声明资源上。" .
+
+:isMainTreatment a owl:DatatypeProperty ;
+    rdfs:label "是否主治条文" ;
+    rdfs:domain :Statement ;
+    rdfs:range xsd:boolean ;
+    rdfs:comment "CQ-08 精确边界：true 表示条文以「桂枝汤主之 / 宜桂枝汤」形式主治；false 表示条文仅顺带提及（如 25、26、63）。挂在 :citedIn 的声明资源上。" .
+
+:clauseNo a owl:DatatypeProperty ;
+    rdfs:label "条号" ;
+    rdfs:domain :Clause ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "条文编号（如 12、14、31），CQ 溯源的核心标识。" .
+
+:clauseText a owl:DatatypeProperty ;
+    rdfs:label "条文原文" ;
+    rdfs:domain :Clause ;
+    rdfs:range xsd:string ;
+    rdfs:comment "条文原文，用于溯源与「原文没有就不编」的拒答边界。" .
+
+:note a owl:DatatypeProperty ;
+    rdfs:label "说明" ;
+    rdfs:range xsd:string ;
+    rdfs:comment "补充说明：如条文 14 麻黄的林亿按语两版并列、不裁决衍文（访谈 T4）；或禁忌条件文本。" .
+
+:source a owl:DatatypeProperty ;
+    rdfs:label "出处" ;
+    rdfs:range xsd:string ;
+    rdfs:comment "语料出处（文件与行号），如 474-伤寒论注.txt:288，用于溯源。" .

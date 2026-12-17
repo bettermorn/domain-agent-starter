@@ -1,0 +1,121 @@
+# OA-CQ-v0.1 对应 SPARQL 查询集
+# 约定：每条查询以 `# CQ-XX` 开头，`# expect: N` 给出期望命中行数。
+# 查询按中文名（:name）匹配；剂量使用原文单位（两、枚、斤），严禁出现现代克数。
+PREFIX : <http://example.org/dao#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+
+# ---------------------------------------------------------------- CQ-01
+# CQ-01 桂枝汤由哪些药物组成，原文剂量各是多少？
+# expect: 5
+SELECT ?formula ?herb ?dose ?preparation ?source WHERE {
+  ?f :name "桂枝汤" ;
+     :composedOf ?h .
+  ?h :name ?herb .
+  ?st owl:annotatedSource ?f ;
+      owl:annotatedProperty :composedOf ;
+      owl:annotatedTarget ?h .
+  OPTIONAL { ?st :dose ?dose . }
+  OPTIONAL { ?st :preparation ?preparation . }
+  OPTIONAL { ?st :source ?source . }
+  BIND("桂枝汤" AS ?formula)
+}
+ORDER BY ?herb
+
+# ---------------------------------------------------------------- CQ-02
+# CQ-02 桂枝加附子汤是由哪首方加减而来？加了什么？
+# expect: 1
+SELECT ?target ?parent ?addedHerb ?addedDose WHERE {
+  ?f :name ?target ;
+     :modifies ?p .
+  ?p :name ?parent .
+  ?st owl:annotatedSource ?f ;
+      owl:annotatedProperty :modifies ;
+      owl:annotatedTarget ?p .
+  OPTIONAL { ?st :addedHerb ?addedHerb . }
+  OPTIONAL { ?st :addedDose ?addedDose . }
+  FILTER(?target = "桂枝加附子汤")
+}
+
+# ---------------------------------------------------------------- CQ-03
+# CQ-03 桂枝去芍药汤与桂枝汤相比去了什么药？
+# expect: 1
+SELECT ?target ?parent ?removedHerb WHERE {
+  ?f :name ?target ;
+     :modifies ?p .
+  ?p :name ?parent .
+  ?st owl:annotatedSource ?f ;
+      owl:annotatedProperty :modifies ;
+      owl:annotatedTarget ?p .
+  OPTIONAL { ?st :removedHerb ?removedHerb . }
+  FILTER(?target = "桂枝去芍药汤")
+}
+
+# ---------------------------------------------------------------- CQ-04
+# CQ-04 桂枝加葛根汤与葛根汤如何鉴别？
+# expect: 1
+SELECT ?a ?b ?differentiator ?note ?source WHERE {
+  ?fa :name ?a ;
+      :contrastsWith ?fb .
+  ?fb :name ?b .
+  ?st owl:annotatedSource ?fa ;
+      owl:annotatedProperty :contrastsWith ;
+      owl:annotatedTarget ?fb .
+  OPTIONAL { ?st :differentiator ?differentiator . }
+  OPTIONAL { ?st :note ?note . }
+  OPTIONAL { ?st :source ?source . }
+  FILTER(?a = "桂枝加葛根汤" && ?b = "葛根汤")
+}
+
+# ---------------------------------------------------------------- CQ-05
+# CQ-05 麻黄汤与桂枝汤的鉴别要点是什么？
+# expect: 1
+SELECT ?a ?b ?differentiator ?source WHERE {
+  ?fa :name ?a ;
+      :contrastsWith ?fb .
+  ?fb :name ?b .
+  ?st owl:annotatedSource ?fa ;
+      owl:annotatedProperty :contrastsWith ;
+      owl:annotatedTarget ?fb .
+  OPTIONAL { ?st :differentiator ?differentiator . }
+  OPTIONAL { ?st :source ?source . }
+  FILTER(?a = "麻黄汤" && ?b = "桂枝汤")
+}
+
+# ---------------------------------------------------------------- CQ-06
+# CQ-06 条文 12 的主症里，哪些出现在桂枝汤的适应症里？
+# expect: 5
+SELECT ?clauseNo ?symptom WHERE {
+  ?c :clauseNo 12 ;
+     :symptomOfClause ?feat .
+  ?feat :name ?symptom .
+  ?f :name "桂枝汤" ;
+     :treats ?feat .
+  BIND(12 AS ?clauseNo)
+}
+ORDER BY ?symptom
+
+# ---------------------------------------------------------------- CQ-07
+# CQ-07 什么情况下「不可更行桂枝汤」？
+# expect: 3
+SELECT ?condition ?note ?source WHERE {
+  ?f :name "桂枝汤" ;
+     :contraindicatedFor ?feat .
+  ?feat :name ?condition .
+  OPTIONAL { ?feat :note ?note . }
+  OPTIONAL { ?feat :source ?source . }
+}
+ORDER BY ?condition
+
+# ---------------------------------------------------------------- CQ-08
+# CQ-08 以桂枝汤为主治方的条文有哪几条？
+# expect: 6
+SELECT ?clauseNo WHERE {
+  ?f :name "桂枝汤" ;
+     :citedIn ?c .
+  ?st owl:annotatedSource ?f ;
+      owl:annotatedProperty :citedIn ;
+      owl:annotatedTarget ?c ;
+      :isMainTreatment true .
+  ?c :clauseNo ?clauseNo .
+}
+ORDER BY ?clauseNo

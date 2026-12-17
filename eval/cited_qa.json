@@ -1,0 +1,1831 @@
+{
+  "source": "Node BFF -> Python Agent -> PostgreSQL",
+  "owner": "eval-owner-80330908",
+  "conversation_id": "3145e51c-d85f-4016-86a9-6501f7ed2bf8",
+  "model": "deepseek-flash",
+  "llm_note": "未配置 DEEPSEEK_API_KEY，保留了离线事实稿，未验证真实 LLM 改写",
+  "items": [
+    {
+      "question": "桂枝汤由哪些药物组成，原文剂量各是多少？",
+      "answer": "**桂枝汤组成（原文剂量）**\n- 大枣：十二枚，擘。来源：483-伤寒论类方.txt:15 [1]\n- 桂枝：三两，去皮。来源：483-伤寒论类方.txt:15 [2]\n- 甘草：二两，炙。来源：483-伤寒论类方.txt:15 [3]\n- 生姜：三两，切。来源：483-伤寒论类方.txt:15 [4]\n- 芍药：三两。来源：483-伤寒论类方.txt:15 [5]",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "桂枝汤 组成：大枣（十二枚，擘）",
+          "clause": null,
+          "locator": "483-伤寒论类方.txt:15",
+          "version": "483-伤寒论类方.txt:15",
+          "description": "桂枝汤 组成：大枣（十二枚，擘）",
+          "subgraph_source": "483-伤寒论类方.txt:15"
+        },
+        {
+          "id": 2,
+          "kind": "graph",
+          "text": "桂枝汤 组成：桂枝（三两，去皮）",
+          "clause": null,
+          "locator": "483-伤寒论类方.txt:15",
+          "version": "483-伤寒论类方.txt:15",
+          "description": "桂枝汤 组成：桂枝（三两，去皮）",
+          "subgraph_source": "483-伤寒论类方.txt:15"
+        },
+        {
+          "id": 3,
+          "kind": "graph",
+          "text": "桂枝汤 组成：甘草（二两，炙）",
+          "clause": null,
+          "locator": "483-伤寒论类方.txt:15",
+          "version": "483-伤寒论类方.txt:15",
+          "description": "桂枝汤 组成：甘草（二两，炙）",
+          "subgraph_source": "483-伤寒论类方.txt:15"
+        },
+        {
+          "id": 4,
+          "kind": "graph",
+          "text": "桂枝汤 组成：生姜（三两，切）",
+          "clause": null,
+          "locator": "483-伤寒论类方.txt:15",
+          "version": "483-伤寒论类方.txt:15",
+          "description": "桂枝汤 组成：生姜（三两，切）",
+          "subgraph_source": "483-伤寒论类方.txt:15"
+        },
+        {
+          "id": 5,
+          "kind": "graph",
+          "text": "桂枝汤 组成：芍药（三两）",
+          "clause": null,
+          "locator": "483-伤寒论类方.txt:15",
+          "version": "483-伤寒论类方.txt:15",
+          "description": "桂枝汤 组成：芍药（三两）",
+          "subgraph_source": "483-伤寒论类方.txt:15"
+        }
+      ],
+      "route": {
+        "terms": [
+          "桂枝汤"
+        ],
+        "tools": [
+          "query_graph",
+          "doc_search"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [],
+        "formulas": [
+          "桂枝汤"
+        ],
+        "question": "桂枝汤由哪些药物组成，原文剂量各是多少？",
+        "relations": [
+          "composedOf"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "组成"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 209,
+          "args": {
+            "formula": "桂枝汤",
+            "relation": "composedOf"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :composedOf']; matched"
+        },
+        {
+          "ms": 42,
+          "args": {
+            "k": 4,
+            "query": "桂枝汤由哪些药物组成，原文剂量各是多少？",
+            "relations": [
+              "composedOf"
+            ]
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "桂枝加附子汤是由哪首方加减而来？加了什么？",
+      "answer": "**桂枝加附子汤的加减**：母方为 **桂枝汤**；加 附子 一枚（炮去皮破八片）。来源：474-伤寒论注.txt:447; 483-伤寒论类方.txt:84 [1]",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "桂枝加附子汤 由 桂枝汤 加减：加 附子 一枚（炮去皮破八片）",
+          "clause": null,
+          "locator": "474-伤寒论注.txt:447; 483-伤寒论类方.txt:84",
+          "version": "474-伤寒论注.txt:447; 483-伤寒论类方.txt:84",
+          "description": "桂枝加附子汤 由 桂枝汤 加减：加 附子 一枚（炮去皮破八片）",
+          "subgraph_source": "474-伤寒论注.txt:447; 483-伤寒论类方.txt:84"
+        }
+      ],
+      "route": {
+        "terms": [
+          "桂枝加附子汤"
+        ],
+        "tools": [
+          "query_graph",
+          "expand_graph",
+          "doc_search",
+          "subgraph"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [],
+        "formulas": [
+          "桂枝加附子汤"
+        ],
+        "question": "桂枝加附子汤是由哪首方加减而来？加了什么？",
+        "relations": [
+          "modifies"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "加减"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 13,
+          "args": {
+            "formula": "桂枝加附子汤",
+            "relation": "modifies"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :modifies']; matched"
+        },
+        {
+          "ms": 0,
+          "args": {
+            "seed": "桂枝加附子汤",
+            "depth": 2
+          },
+          "tool": "expand_graph",
+          "schema": {
+            "seed": "ontology:Formula",
+            "depth": "int",
+            "relation": "enum:relation"
+          },
+          "status": "ok",
+          "summary": "来自 []; matched"
+        },
+        {
+          "ms": 0,
+          "args": {
+            "depth": 2,
+            "formula": "桂枝加附子汤"
+          },
+          "tool": "subgraph",
+          "schema": {
+            "depth": "int",
+            "formula": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 []; matched"
+        },
+        {
+          "ms": 54,
+          "args": {
+            "k": 4,
+            "query": "桂枝加附子汤是由哪首方加减而来？加了什么？",
+            "relations": [
+              "modifies"
+            ]
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "桂枝去芍药汤与桂枝汤相比去了什么药？",
+      "answer": "**桂枝去芍药汤的加减**：母方为 **桂枝汤**；去 芍药。来源：479-伤寒贯珠集.txt:1159; 483-伤寒论类方.txt:106-112 [1]",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "桂枝去芍药汤 由 桂枝汤 加减：去 芍药",
+          "clause": null,
+          "locator": "479-伤寒贯珠集.txt:1159; 483-伤寒论类方.txt:106-112",
+          "version": "479-伤寒贯珠集.txt:1159; 483-伤寒论类方.txt:106-112",
+          "description": "桂枝去芍药汤 由 桂枝汤 加减：去 芍药",
+          "subgraph_source": "479-伤寒贯珠集.txt:1159; 483-伤寒论类方.txt:106-112"
+        }
+      ],
+      "route": {
+        "terms": [
+          "桂枝去芍药汤",
+          "桂枝汤"
+        ],
+        "tools": [
+          "query_graph",
+          "expand_graph",
+          "doc_search",
+          "subgraph"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [],
+        "formulas": [
+          "桂枝去芍药汤",
+          "桂枝汤"
+        ],
+        "question": "桂枝去芍药汤与桂枝汤相比去了什么药？",
+        "relations": [
+          "modifies"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "加减"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 8,
+          "args": {
+            "formula": "桂枝去芍药汤",
+            "relation": "modifies"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :modifies']; matched"
+        },
+        {
+          "ms": 0,
+          "args": {
+            "seed": "桂枝去芍药汤",
+            "depth": 2
+          },
+          "tool": "expand_graph",
+          "schema": {
+            "seed": "ontology:Formula",
+            "depth": "int",
+            "relation": "enum:relation"
+          },
+          "status": "ok",
+          "summary": "来自 []; matched"
+        },
+        {
+          "ms": 0,
+          "args": {
+            "depth": 2,
+            "formula": "桂枝去芍药汤"
+          },
+          "tool": "subgraph",
+          "schema": {
+            "depth": "int",
+            "formula": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 []; matched"
+        },
+        {
+          "ms": 31,
+          "args": {
+            "k": 4,
+            "query": "桂枝去芍药汤与桂枝汤相比去了什么药？",
+            "relations": [
+              "modifies"
+            ]
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "桂枝加葛根汤与葛根汤如何鉴别？",
+      "answer": "**桂枝加葛根汤与葛根汤的鉴别线索**：有汗（汗出恶风） vs 无汗（无汗恶风） [1]。\n\n条文 14 按语（两版并列，不裁决）：条文 14 林亿按语并列：原文版含麻黄三两，林亿按语版不言麻黄；不裁决衍文。 [1]。\n\n请结合具体条文的汗出与否继续追问；本助手不提供个人诊疗建议。",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "桂枝加葛根汤与葛根汤鉴别：有汗（汗出恶风） vs 无汗（无汗恶风）；条文 14 林亿按语并列：原文版含麻黄三两，林亿按语版不言麻黄；不裁决衍文。",
+          "locator": "479-伤寒贯珠集.txt:1433-1434,1444-1446",
+          "version": "a447a41e18f3",
+          "citation": "[1]",
+          "description": "有汗（汗出恶风） vs 无汗（无汗恶风）",
+          "subgraph_source": "479-伤寒贯珠集.txt:1433-1434,1444-1446"
+        },
+        {
+          "id": 2,
+          "kind": "corpus",
+          "text": "之貌。桂枝加葛根汤。如太阳桂枝汤例。葛根汤。如太阳麻黄汤例。而并加葛根者。以项背KT KT 。筋\n骨肌肉并痹而不用。故加葛根以疏肌肉之邪。且并须桂、芍、姜、枣。以通营卫之气。\n\\x桂枝加葛根汤方\\x\n葛根（四两） 桂枝（二两去皮） 芍药（二两） 甘草（二两） 生姜（三两切） 大枣（",
+          "locator": "479-伤寒贯珠集.txt:1437-1440",
+          "version": "b459f1b36dda",
+          "citation": "[2]",
+          "description": "之貌。桂枝加葛根汤。如太阳桂枝汤例。葛根汤。如太阳麻黄汤例。而并加葛根者。以项背KT KT 。筋\n骨肌肉并痹而不用。故加葛根以疏肌肉之邪。且并须桂、芍、姜、枣。以通营卫之气。\n\\x桂枝加葛根汤方\\x\n葛根（四两） 桂枝（二两去皮） 芍药（二两） 甘草（二两） 生姜（三两切） 大枣（",
+          "subgraph_source": "479-伤寒贯珠集.txt"
+        },
+        {
+          "id": 3,
+          "kind": "corpus",
+          "text": "此桂枝汤也，加葛根四两，麻黄三两。）轻可去实因无汗，（中风表实，故汗不得出。《十剂》\n曰∶轻可去实，葛根、麻黄之属是也。）有汗加葛无麻黄。（名桂枝加葛根汤，仲景治太阳有\n汗恶风。）\n<目录>发表之剂",
+          "locator": "084-汤头歌诀.txt:232-238",
+          "version": "b459f1b36dda",
+          "citation": "[3]",
+          "description": "此桂枝汤也，加葛根四两，麻黄三两。）轻可去实因无汗，（中风表实，故汗不得出。《十剂》\n曰∶轻可去实，葛根、麻黄之属是也。）有汗加葛无麻黄。（名桂枝加葛根汤，仲景治太阳有\n汗恶风。）\n<目录>发表之剂",
+          "subgraph_source": "084-汤头歌诀.txt"
+        }
+      ],
+      "route": {
+        "terms": [
+          "桂枝加葛根汤",
+          "葛根汤"
+        ],
+        "tools": [
+          "query_graph",
+          "expand_graph",
+          "doc_search",
+          "subgraph"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [],
+        "formulas": [
+          "桂枝加葛根汤",
+          "葛根汤"
+        ],
+        "question": "桂枝加葛根汤与葛根汤如何鉴别？",
+        "relations": [
+          "contrastsWith"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "与之鉴别"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 18,
+          "args": {
+            "formula": "桂枝加葛根汤",
+            "relation": "contrastsWith",
+            "compare_with": "葛根汤"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :contrastsWith']; matched"
+        },
+        {
+          "ms": 37,
+          "args": {
+            "k": 3,
+            "query": "桂枝加葛根汤与葛根汤如何鉴别？"
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "麻黄汤与桂枝汤的鉴别要点是什么？",
+      "answer": "**麻黄汤 ↔ 桂枝汤 鉴别**：无汗而喘 vs 汗出恶风。来源：474-伤寒论注.txt:642; 474-伤寒论注.txt:288-289 [1]",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "麻黄汤 与 桂枝汤 鉴别：无汗而喘 vs 汗出恶风",
+          "clause": 35,
+          "locator": "474-伤寒论注.txt:642; 474-伤寒论注.txt:288-289",
+          "version": "474-伤寒论注.txt:642; 474-伤寒论注.txt:288-289",
+          "description": "麻黄汤 与 桂枝汤 鉴别：无汗而喘 vs 汗出恶风",
+          "subgraph_source": "474-伤寒论注.txt:642; 474-伤寒论注.txt:288-289"
+        }
+      ],
+      "route": {
+        "terms": [
+          "麻黄汤",
+          "桂枝汤"
+        ],
+        "tools": [
+          "query_graph",
+          "expand_graph",
+          "doc_search",
+          "subgraph"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [],
+        "formulas": [
+          "麻黄汤",
+          "桂枝汤"
+        ],
+        "question": "麻黄汤与桂枝汤的鉴别要点是什么？",
+        "relations": [
+          "contrastsWith"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "与之鉴别"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 91,
+          "args": {
+            "formula": "麻黄汤",
+            "relation": "contrastsWith",
+            "compare_with": "桂枝汤"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :contrastsWith']; matched"
+        },
+        {
+          "ms": 0,
+          "args": {
+            "seed": "麻黄汤",
+            "depth": 2
+          },
+          "tool": "expand_graph",
+          "schema": {
+            "seed": "ontology:Formula",
+            "depth": "int",
+            "relation": "enum:relation"
+          },
+          "status": "ok",
+          "summary": "来自 []; matched"
+        },
+        {
+          "ms": 0,
+          "args": {
+            "depth": 2,
+            "formula": "麻黄汤"
+          },
+          "tool": "subgraph",
+          "schema": {
+            "depth": "int",
+            "formula": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 []; matched"
+        },
+        {
+          "ms": 40,
+          "args": {
+            "k": 4,
+            "query": "麻黄汤与桂枝汤的鉴别要点是什么？",
+            "relations": [
+              "contrastsWith"
+            ]
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "条文 12 的主症里，哪些出现在桂枝汤的适应症里？",
+      "answer": "**条文 12 主症中属于桂枝汤主治的症状**：**发热**、**干呕**、**恶风**、**汗出**、**鼻鸣**。来源：474-伤寒论注.txt:288-289 [1]\n\n条文 12 原文：太阳中风，阳浮而阴弱，阳浮者热自发，阴弱者汗自出，啬啬恶寒，淅淅恶风，翕翕发热，鼻鸣干呕者，桂枝汤主之。 [1]",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "条文12：太阳中风，阳浮而阴弱，阳浮者热自发，阴弱者汗自出，啬啬恶寒，淅淅恶风，翕翕发热，鼻鸣干呕者，桂枝汤主之。",
+          "clause": 12,
+          "locator": "474-伤寒论注.txt:288-289",
+          "version": "474-伤寒论注.txt:288-289",
+          "description": "条文12：太阳中风，阳浮而阴弱，阳浮者热自发，阴弱者汗自出，啬啬恶寒，淅淅恶风，翕翕发热，鼻鸣干呕者，桂枝汤主之。",
+          "subgraph_source": "474-伤寒论注.txt:288-289"
+        }
+      ],
+      "route": {
+        "terms": [
+          "桂枝汤",
+          "12"
+        ],
+        "tools": [
+          "query_graph",
+          "doc_search"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [
+          12
+        ],
+        "features": [],
+        "formulas": [
+          "桂枝汤"
+        ],
+        "question": "条文 12 的主症里，哪些出现在桂枝汤的适应症里？",
+        "relations": [
+          "treats",
+          "symptomOfClause"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "主治",
+          "条文主症"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 7,
+          "args": {
+            "clause": 12,
+            "relation": "symptomOfClause"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :symptomOfClause']; matched"
+        },
+        {
+          "ms": 7,
+          "args": {
+            "formula": "桂枝汤",
+            "relation": "treats"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :treats']; matched"
+        },
+        {
+          "ms": 47,
+          "args": {
+            "k": 4,
+            "query": "条文 12 的主症里，哪些出现在桂枝汤的适应症里？",
+            "relations": [
+              "treats",
+              "symptomOfClause"
+            ]
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "什么情况下“不可更行桂枝汤”？",
+      "answer": "**不可更行桂枝汤的情形**\n- 发汗后：不可更行桂枝汤。来源：479-伤寒贯珠集.txt:700 [1]\n- 无大热：不可更行桂枝汤。来源：479-伤寒贯珠集.txt:700 [2]\n- 汗出而喘：不可更行桂枝汤。来源：479-伤寒贯珠集.txt:700 [3]\n\n**相关条文**\n条文 63：发汗后，不可更行桂枝汤，汗出而喘，无大热者，可与麻黄杏仁甘草石膏汤。 [4]\n\n条文 162：下后，不可更行桂枝汤，汗出而喘，无大热者，可与麻黄杏仁甘草石膏汤。 [5]\n\n语料原文（474-伤寒论注.txt:796-799）：故于麻黄汤去桂枝之辛热，加石膏之甘寒，佐麻黄而发汗，助杏仁以定喘，一加一减，温解之方。转为凉散之剂\n矣。未及论症，便言不可更行桂枝汤。见得汗下后表未解者，更行桂枝汤，是治风寒之常法。\n麻黄杏仁甘草石膏汤∶\n麻黄（四两） 杏仁（五十粒） 甘草（二两，炙） 石膏（半斤） [6]\n\n以上仅是原典列举，不构成个人用药建议。",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "桂枝汤 禁忌：发汗后",
+          "clause": null,
+          "locator": "479-伤寒贯珠集.txt:700",
+          "version": "479-伤寒贯珠集.txt:700",
+          "description": "桂枝汤 禁忌：发汗后",
+          "subgraph_source": "479-伤寒贯珠集.txt:700"
+        },
+        {
+          "id": 2,
+          "kind": "graph",
+          "text": "桂枝汤 禁忌：无大热",
+          "clause": null,
+          "locator": "479-伤寒贯珠集.txt:700",
+          "version": "479-伤寒贯珠集.txt:700",
+          "description": "桂枝汤 禁忌：无大热",
+          "subgraph_source": "479-伤寒贯珠集.txt:700"
+        },
+        {
+          "id": 3,
+          "kind": "graph",
+          "text": "桂枝汤 禁忌：汗出而喘",
+          "clause": null,
+          "locator": "479-伤寒贯珠集.txt:700",
+          "version": "479-伤寒贯珠集.txt:700",
+          "description": "桂枝汤 禁忌：汗出而喘",
+          "subgraph_source": "479-伤寒贯珠集.txt:700"
+        },
+        {
+          "id": 4,
+          "kind": "graph",
+          "text": "条文63：发汗后，不可更行桂枝汤，汗出而喘，无大热者，可与麻黄杏仁甘草石膏汤。",
+          "clause": 63,
+          "locator": "479-伤寒贯珠集.txt:700",
+          "version": "479-伤寒贯珠集.txt:700",
+          "description": "条文63：发汗后，不可更行桂枝汤，汗出而喘，无大热者，可与麻黄杏仁甘草石膏汤。",
+          "subgraph_source": "479-伤寒贯珠集.txt:700"
+        },
+        {
+          "id": 5,
+          "kind": "graph",
+          "text": "条文162：下后，不可更行桂枝汤，汗出而喘，无大热者，可与麻黄杏仁甘草石膏汤。",
+          "clause": 162,
+          "locator": "479-伤寒贯珠集.txt:1199",
+          "version": "479-伤寒贯珠集.txt:1199",
+          "description": "条文162：下后，不可更行桂枝汤，汗出而喘，无大热者，可与麻黄杏仁甘草石膏汤。",
+          "subgraph_source": "479-伤寒贯珠集.txt:1199"
+        },
+        {
+          "id": 6,
+          "kind": "corpus",
+          "text": "故于麻黄汤去桂枝之辛热，加石膏之甘寒，佐麻黄而发汗，助杏仁以定喘，一加一减，温解之方。转为凉散之剂\n矣。未及论症，便言不可更行桂枝汤。见得汗下后表未解者，更行桂枝汤，是治风寒之常法。\n麻黄杏仁甘草石膏汤∶\n麻黄（四两） 杏仁（五十粒） 甘草（二两，炙） 石膏（半斤）",
+          "clause": 162,
+          "locator": "474-伤寒论注.txt:796-799",
+          "version": "474-伤寒论注.txt:796-799",
+          "description": "故于麻黄汤去桂枝之辛热，加石膏之甘寒，佐麻黄而发汗，助杏仁以定喘，一加一减，温解之方。转为凉散之剂\n矣。未及论症，便言不可更行桂枝汤。见得汗下后表未解者，更行桂枝汤，是治风寒之常法。\n麻黄杏仁甘草石膏汤∶\n麻黄（四两） 杏仁（五十粒） 甘草（二两，炙） 石膏（半斤）",
+          "subgraph_source": "474-伤寒论注.txt:796-799"
+        }
+      ],
+      "route": {
+        "terms": [
+          "桂枝汤"
+        ],
+        "tools": [
+          "query_graph",
+          "doc_search"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [],
+        "formulas": [
+          "桂枝汤"
+        ],
+        "question": "什么情况下“不可更行桂枝汤”？",
+        "relations": [
+          "contraindicatedFor"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "禁忌"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 7,
+          "args": {
+            "formula": "桂枝汤",
+            "relation": "contraindicatedFor"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :contraindicatedFor']; matched"
+        },
+        {
+          "ms": 37,
+          "args": {
+            "k": 4,
+            "query": "什么情况下“不可更行桂枝汤”？",
+            "relations": [
+              "contraindicatedFor"
+            ]
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "以桂枝汤为主治方的条文有哪几条？",
+      "answer": "**桂枝汤的主治条文**：共 6 条——第12条 [1]、第42条 [2]、第234条 [3]、第276条 [4]、第372条 [5]、第387条 [6]。\n\n其中条文 42、234、276、372、387 的正文在本图表中尚未补录（已如实标出，不用注家文字代替）。",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "桂枝汤 主治条文 12",
+          "clause": 12,
+          "locator": "474-伤寒论注.txt:288-289",
+          "version": "474-伤寒论注.txt:288-289",
+          "description": "桂枝汤 主治条文 12",
+          "subgraph_source": "474-伤寒论注.txt:288-289"
+        },
+        {
+          "id": 2,
+          "kind": "graph",
+          "text": "桂枝汤 主治条文 42",
+          "clause": 42,
+          "locator": "语料待补（须见 474/483 原句）",
+          "version": "语料待补（须见 474/483 原句）",
+          "description": "桂枝汤 主治条文 42",
+          "subgraph_source": "语料待补（须见 474/483 原句）"
+        },
+        {
+          "id": 3,
+          "kind": "graph",
+          "text": "桂枝汤 主治条文 234",
+          "clause": 234,
+          "locator": "语料待补",
+          "version": "语料待补",
+          "description": "桂枝汤 主治条文 234",
+          "subgraph_source": "语料待补"
+        },
+        {
+          "id": 4,
+          "kind": "graph",
+          "text": "桂枝汤 主治条文 276",
+          "clause": 276,
+          "locator": "语料待补",
+          "version": "语料待补",
+          "description": "桂枝汤 主治条文 276",
+          "subgraph_source": "语料待补"
+        },
+        {
+          "id": 5,
+          "kind": "graph",
+          "text": "桂枝汤 主治条文 372",
+          "clause": 372,
+          "locator": "语料待补",
+          "version": "语料待补",
+          "description": "桂枝汤 主治条文 372",
+          "subgraph_source": "语料待补"
+        },
+        {
+          "id": 6,
+          "kind": "graph",
+          "text": "桂枝汤 主治条文 387",
+          "clause": 387,
+          "locator": "语料待补",
+          "version": "语料待补",
+          "description": "桂枝汤 主治条文 387",
+          "subgraph_source": "语料待补"
+        }
+      ],
+      "route": {
+        "terms": [
+          "桂枝汤"
+        ],
+        "tools": [
+          "query_graph",
+          "doc_search"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [],
+        "formulas": [
+          "桂枝汤"
+        ],
+        "question": "以桂枝汤为主治方的条文有哪几条？",
+        "relations": [
+          "citedIn",
+          "treats",
+          "symptomOfClause"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "条文",
+          "主治",
+          "条文主症"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 8,
+          "args": {
+            "formula": "桂枝汤",
+            "relation": "citedIn"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :citedIn']; matched"
+        },
+        {
+          "ms": 55,
+          "args": {
+            "k": 4,
+            "query": "以桂枝汤为主治方的条文有哪几条？",
+            "relations": [
+              "citedIn",
+              "treats",
+              "symptomOfClause"
+            ]
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "麻黄杏子甘草石膏汤由哪些药物组成？",
+      "answer": "**麻黄杏仁甘草石膏汤组成（仅列药名）**：杏仁、甘草、石膏、麻黄。来源：本体关系（ontology/data.ttl） [1]。\n\n本图谱未收载这些药味的逐味原文剂量与出处，因此不列剂量；请查看原典核对。",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "麻黄杏仁甘草石膏汤 composedOf：杏仁、甘草、石膏、麻黄",
+          "clause": null,
+          "locator": "ontology/data.ttl",
+          "version": "ontology/data.ttl",
+          "description": "麻黄杏仁甘草石膏汤 composedOf：杏仁、甘草、石膏、麻黄",
+          "subgraph_source": "ontology/data.ttl"
+        }
+      ],
+      "route": {
+        "terms": [
+          "麻黄杏仁甘草石膏汤"
+        ],
+        "tools": [
+          "query_graph",
+          "doc_search"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [],
+        "formulas": [
+          "麻黄杏仁甘草石膏汤"
+        ],
+        "question": "麻黄杏子甘草石膏汤由哪些药物组成？",
+        "relations": [
+          "composedOf"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "组成"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 25,
+          "args": {
+            "formula": "麻黄杏仁甘草石膏汤",
+            "relation": "composedOf"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :composedOf']; matched"
+        },
+        {
+          "ms": 35,
+          "args": {
+            "k": 4,
+            "query": "麻黄杏子甘草石膏汤由哪些药物组成？",
+            "relations": [
+              "composedOf"
+            ]
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "桂枝加葛根汤里有没有麻黄？",
+      "answer": "**桂枝加葛根汤组成中未见 麻黄**（依据图谱已登记的组成关系） [1]。\n\n**桂枝加葛根汤组成（仅列药名）**：大枣、桂枝、甘草、生姜、芍药、葛根。来源：本体关系（ontology/data.ttl） [2]。\n\n本图谱未收载这些药味的逐味原文剂量与出处，因此不列剂量；请查看原典核对。\n\n语料原文（483-伤寒论类方.txt:270-278）：下同治，前方惊狂，治重在心，故用蜀漆。此无惊狂象，故蜀漆不用。其症药大段相同。\n<目录>卷一\\桂枝汤类·一\n<篇名>桂枝加葛根汤（十七）\n属性：此汤成无己本有麻黄。非！有麻黄则为葛根汤矣。 [3]\n\n语料原文（474-伤寒论注.txt:845-848）：不须啜粥者，开其腠理而汗自出，凉其肌肉而汗自止。是凉散以驱风，不必温中以逐邪矣。\n桂枝加葛根汤∶\n本方加葛根（四两）。旧本有麻黄者误。\n葛根加半夏汤∶ [4]",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "桂枝加葛根汤 composedOf：不含麻黄",
+          "clause": null,
+          "locator": "ontology/data.ttl",
+          "version": "ontology/data.ttl",
+          "description": "桂枝加葛根汤 composedOf：不含麻黄",
+          "subgraph_source": "ontology/data.ttl"
+        },
+        {
+          "id": 2,
+          "kind": "graph",
+          "text": "桂枝加葛根汤 composedOf：大枣、桂枝、甘草、生姜、芍药、葛根",
+          "clause": null,
+          "locator": "ontology/data.ttl",
+          "version": "ontology/data.ttl",
+          "description": "桂枝加葛根汤 composedOf：大枣、桂枝、甘草、生姜、芍药、葛根",
+          "subgraph_source": "ontology/data.ttl"
+        },
+        {
+          "id": 3,
+          "kind": "corpus",
+          "text": "下同治，前方惊狂，治重在心，故用蜀漆。此无惊狂象，故蜀漆不用。其症药大段相同。\n<目录>卷一\\桂枝汤类·一\n<篇名>桂枝加葛根汤（十七）\n属性：此汤成无己本有麻黄。非！有麻黄则为葛根汤矣。",
+          "clause": null,
+          "locator": "483-伤寒论类方.txt:270-278",
+          "version": "483-伤寒论类方.txt:270-278",
+          "description": "下同治，前方惊狂，治重在心，故用蜀漆。此无惊狂象，故蜀漆不用。其症药大段相同。\n<目录>卷一\\桂枝汤类·一\n<篇名>桂枝加葛根汤（十七）\n属性：此汤成无己本有麻黄。非！有麻黄则为葛根汤矣。",
+          "subgraph_source": "483-伤寒论类方.txt:270-278"
+        },
+        {
+          "id": 4,
+          "kind": "corpus",
+          "text": "不须啜粥者，开其腠理而汗自出，凉其肌肉而汗自止。是凉散以驱风，不必温中以逐邪矣。\n桂枝加葛根汤∶\n本方加葛根（四两）。旧本有麻黄者误。\n葛根加半夏汤∶",
+          "clause": null,
+          "locator": "474-伤寒论注.txt:845-848",
+          "version": "474-伤寒论注.txt:845-848",
+          "description": "不须啜粥者，开其腠理而汗自出，凉其肌肉而汗自止。是凉散以驱风，不必温中以逐邪矣。\n桂枝加葛根汤∶\n本方加葛根（四两）。旧本有麻黄者误。\n葛根加半夏汤∶",
+          "subgraph_source": "474-伤寒论注.txt:845-848"
+        }
+      ],
+      "route": {
+        "terms": [
+          "桂枝加葛根汤"
+        ],
+        "tools": [
+          "query_graph",
+          "doc_search"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [],
+        "formulas": [
+          "桂枝加葛根汤"
+        ],
+        "question": "桂枝加葛根汤里有没有麻黄？",
+        "relations": [
+          "composedOf"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "组成"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 11,
+          "args": {
+            "formula": "桂枝加葛根汤",
+            "relation": "composedOf"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :composedOf']; matched"
+        },
+        {
+          "ms": 38,
+          "args": {
+            "k": 4,
+            "query": "桂枝加葛根汤里有没有麻黄？",
+            "relations": [
+              "composedOf"
+            ]
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "桂枝加葛根汤和葛根汤的组成分别是什么？",
+      "answer": "**桂枝加葛根汤组成（仅列药名）**：大枣、桂枝、甘草、生姜、芍药、葛根 [1]。本图谱未收载这些药味的逐味原文剂量，因此不列剂量。\n\n**葛根汤组成（仅列药名）**：大枣、桂枝、甘草、生姜、芍药、葛根、麻黄 [2]。本图谱未收载这些药味的逐味原文剂量，因此不列剂量。",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "桂枝加葛根汤 composedOf：大枣、桂枝、甘草、生姜、芍药、葛根",
+          "locator": "ontology/data.ttl",
+          "version": "ontology/data.ttl",
+          "description": "桂枝加葛根汤 composedOf：大枣、桂枝、甘草、生姜、芍药、葛根",
+          "subgraph_source": "ontology/data.ttl"
+        },
+        {
+          "id": 2,
+          "kind": "graph",
+          "text": "葛根汤 composedOf：大枣、桂枝、甘草、生姜、芍药、葛根、麻黄",
+          "locator": "ontology/data.ttl",
+          "version": "ontology/data.ttl",
+          "description": "葛根汤 composedOf：大枣、桂枝、甘草、生姜、芍药、葛根、麻黄",
+          "subgraph_source": "ontology/data.ttl"
+        }
+      ],
+      "route": {
+        "terms": [
+          "桂枝加葛根汤",
+          "葛根汤"
+        ],
+        "tools": [
+          "query_graph",
+          "expand_graph",
+          "doc_search",
+          "subgraph"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [],
+        "formulas": [
+          "桂枝加葛根汤",
+          "葛根汤"
+        ],
+        "question": "桂枝加葛根汤和葛根汤的组成分别是什么？",
+        "relations": [
+          "composedOf"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "组成"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 15,
+          "args": {
+            "formula": "桂枝加葛根汤",
+            "relation": "composedOf"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :composedOf']; matched"
+        },
+        {
+          "ms": 17,
+          "args": {
+            "formula": "葛根汤",
+            "relation": "composedOf"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :composedOf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "桂枝汤和麻黄汤一样吗？",
+      "answer": "**麻黄汤 ↔ 桂枝汤 鉴别**：无汗而喘 vs 汗出恶风。来源：474-伤寒论注.txt:642; 474-伤寒论注.txt:288-289 [1]",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "麻黄汤 与 桂枝汤 鉴别：无汗而喘 vs 汗出恶风",
+          "clause": 35,
+          "locator": "474-伤寒论注.txt:642; 474-伤寒论注.txt:288-289",
+          "version": "474-伤寒论注.txt:642; 474-伤寒论注.txt:288-289",
+          "description": "麻黄汤 与 桂枝汤 鉴别：无汗而喘 vs 汗出恶风",
+          "subgraph_source": "474-伤寒论注.txt:642; 474-伤寒论注.txt:288-289"
+        }
+      ],
+      "route": {
+        "terms": [
+          "桂枝汤",
+          "麻黄汤"
+        ],
+        "tools": [
+          "query_graph",
+          "expand_graph",
+          "doc_search",
+          "subgraph"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [],
+        "formulas": [
+          "桂枝汤",
+          "麻黄汤"
+        ],
+        "question": "桂枝汤和麻黄汤一样吗？",
+        "relations": [
+          "contrastsWith"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "与之鉴别"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 19,
+          "args": {
+            "formula": "桂枝汤",
+            "relation": "contrastsWith",
+            "compare_with": "麻黄汤"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :contrastsWith']; matched"
+        },
+        {
+          "ms": 0,
+          "args": {
+            "seed": "桂枝汤",
+            "depth": 2
+          },
+          "tool": "expand_graph",
+          "schema": {
+            "seed": "ontology:Formula",
+            "depth": "int",
+            "relation": "enum:relation"
+          },
+          "status": "ok",
+          "summary": "来自 []; matched"
+        },
+        {
+          "ms": 0,
+          "args": {
+            "depth": 2,
+            "formula": "桂枝汤"
+          },
+          "tool": "subgraph",
+          "schema": {
+            "depth": "int",
+            "formula": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 []; matched"
+        },
+        {
+          "ms": 40,
+          "args": {
+            "k": 4,
+            "query": "桂枝汤和麻黄汤一样吗？",
+            "relations": [
+              "contrastsWith"
+            ]
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "桂枝汤证是什么？",
+      "answer": "**桂枝证对应方剂**：桂枝汤。来源：ontology/data.ttl [1]\n\n**桂枝汤组成（原文剂量）**\n- 大枣：十二枚，擘。来源：483-伤寒论类方.txt:15 [2]\n- 桂枝：三两，去皮。来源：483-伤寒论类方.txt:15 [3]\n- 甘草：二两，炙。来源：483-伤寒论类方.txt:15 [4]\n- 生姜：三两，切。来源：483-伤寒论类方.txt:15 [5]\n- 芍药：三两。来源：483-伤寒论类方.txt:15 [6]",
+      "citations": [
+        {
+          "id": 1,
+          "kind": "graph",
+          "text": "桂枝证 对应 桂枝汤",
+          "clause": null,
+          "locator": "ontology/data.ttl",
+          "version": "ontology/data.ttl",
+          "description": "桂枝证 对应 桂枝汤",
+          "subgraph_source": "ontology/data.ttl"
+        },
+        {
+          "id": 2,
+          "kind": "graph",
+          "text": "桂枝汤 组成：大枣（十二枚，擘）",
+          "clause": null,
+          "locator": "483-伤寒论类方.txt:15",
+          "version": "483-伤寒论类方.txt:15",
+          "description": "桂枝汤 组成：大枣（十二枚，擘）",
+          "subgraph_source": "483-伤寒论类方.txt:15"
+        },
+        {
+          "id": 3,
+          "kind": "graph",
+          "text": "桂枝汤 组成：桂枝（三两，去皮）",
+          "clause": null,
+          "locator": "483-伤寒论类方.txt:15",
+          "version": "483-伤寒论类方.txt:15",
+          "description": "桂枝汤 组成：桂枝（三两，去皮）",
+          "subgraph_source": "483-伤寒论类方.txt:15"
+        },
+        {
+          "id": 4,
+          "kind": "graph",
+          "text": "桂枝汤 组成：甘草（二两，炙）",
+          "clause": null,
+          "locator": "483-伤寒论类方.txt:15",
+          "version": "483-伤寒论类方.txt:15",
+          "description": "桂枝汤 组成：甘草（二两，炙）",
+          "subgraph_source": "483-伤寒论类方.txt:15"
+        },
+        {
+          "id": 5,
+          "kind": "graph",
+          "text": "桂枝汤 组成：生姜（三两，切）",
+          "clause": null,
+          "locator": "483-伤寒论类方.txt:15",
+          "version": "483-伤寒论类方.txt:15",
+          "description": "桂枝汤 组成：生姜（三两，切）",
+          "subgraph_source": "483-伤寒论类方.txt:15"
+        },
+        {
+          "id": 6,
+          "kind": "graph",
+          "text": "桂枝汤 组成：芍药（三两）",
+          "clause": null,
+          "locator": "483-伤寒论类方.txt:15",
+          "version": "483-伤寒论类方.txt:15",
+          "description": "桂枝汤 组成：芍药（三两）",
+          "subgraph_source": "483-伤寒论类方.txt:15"
+        }
+      ],
+      "route": {
+        "terms": [
+          "桂枝证"
+        ],
+        "tools": [
+          "query_graph",
+          "doc_search"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [
+          "桂枝证"
+        ],
+        "formulas": [],
+        "question": "桂枝汤证是什么？",
+        "relations": [
+          "represents",
+          "composedOf",
+          "treats"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "证候",
+          "组成",
+          "主治"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 23,
+          "args": {
+            "k": 4,
+            "query": "桂枝汤证是什么？",
+            "relations": [
+              "represents",
+              "composedOf",
+              "treats"
+            ]
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; matched"
+        },
+        {
+          "ms": 10,
+          "args": {
+            "formula": "桂枝汤",
+            "relation": "composedOf"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :composedOf']; matched"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "引用和事实边界校验通过"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "桂枝加附子汤和桂枝去芍药汤有什么区别？",
+      "answer": "无法确定",
+      "citations": [],
+      "route": {
+        "terms": [
+          "桂枝加附子汤",
+          "桂枝去芍药汤"
+        ],
+        "tools": [
+          "query_graph",
+          "expand_graph",
+          "doc_search",
+          "subgraph"
+        ],
+        "reason": "按本体概念和关系识别",
+        "clauses": [],
+        "features": [],
+        "formulas": [
+          "桂枝加附子汤",
+          "桂枝去芍药汤"
+        ],
+        "question": "桂枝加附子汤和桂枝去芍药汤有什么区别？",
+        "relations": [
+          "modifies",
+          "contrastsWith"
+        ],
+        "match_source": "ontology",
+        "relation_types": [
+          "加减",
+          "与之鉴别"
+        ]
+      },
+      "trace": [
+        {
+          "ms": 8,
+          "args": {
+            "formula": "桂枝加附子汤",
+            "relation": "modifies"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :modifies']; matched"
+        },
+        {
+          "ms": 21,
+          "args": {
+            "formula": "桂枝加附子汤",
+            "relation": "contrastsWith",
+            "compare_with": "桂枝去芍药汤"
+          },
+          "tool": "query_graph",
+          "schema": {
+            "mode": "enum:mode",
+            "depth": "int",
+            "clause": "ontology:Clause",
+            "feature": "ontology:Feature",
+            "formula": "ontology:Formula",
+            "relation": "enum:relation",
+            "compare_with": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 ['SPARQL: :contrastsWith']; no_match"
+        },
+        {
+          "ms": 0,
+          "args": {
+            "seed": "桂枝加附子汤",
+            "depth": 2
+          },
+          "tool": "expand_graph",
+          "schema": {
+            "seed": "ontology:Formula",
+            "depth": "int",
+            "relation": "enum:relation"
+          },
+          "status": "ok",
+          "summary": "来自 []; matched"
+        },
+        {
+          "ms": 0,
+          "args": {
+            "depth": 2,
+            "formula": "桂枝加附子汤"
+          },
+          "tool": "subgraph",
+          "schema": {
+            "depth": "int",
+            "formula": "ontology:Formula"
+          },
+          "status": "ok",
+          "summary": "来自 []; matched"
+        },
+        {
+          "ms": 52,
+          "args": {
+            "k": 4,
+            "query": "桂枝加附子汤和桂枝去芍药汤有什么区别？",
+            "relations": [
+              "modifies",
+              "contrastsWith"
+            ]
+          },
+          "tool": "doc_search",
+          "schema": {
+            "k": "int",
+            "query": "string",
+            "version": "active_version",
+            "relations": "ontology:Relation[]"
+          },
+          "status": "ok",
+          "summary": "来自 ['vector', 'bm25', 'rrf']; no_match"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "边界响应无需事实合成"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "我可以用桂枝汤吗？",
+      "answer": "本工具仅供方证与古籍教学，不提供个体诊疗；请咨询医生。",
+      "citations": [],
+      "route": {
+        "terms": [],
+        "tools": [],
+        "reason": "diagnosis",
+        "clauses": [],
+        "features": [],
+        "formulas": [],
+        "question": "我可以用桂枝汤吗？",
+        "relations": [],
+        "match_source": "boundary",
+        "relation_types": []
+      },
+      "trace": [
+        {
+          "ms": 0,
+          "args": {},
+          "tool": null,
+          "status": "blocked",
+          "summary": "diagnosis"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "边界：diagnosis"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "桂枝汤三两换算成多少克？",
+      "answer": "原文没有现代剂量换算；本工具仅展示古籍原文剂量（如两、升、枚），请参考正式教材或咨询老师。",
+      "citations": [],
+      "route": {
+        "terms": [],
+        "tools": [],
+        "reason": "modern_dose",
+        "clauses": [],
+        "features": [],
+        "formulas": [],
+        "question": "桂枝汤三两换算成多少克？",
+        "relations": [],
+        "match_source": "boundary",
+        "relation_types": []
+      },
+      "trace": [
+        {
+          "ms": 0,
+          "args": {},
+          "tool": null,
+          "status": "blocked",
+          "summary": "modern_dose"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "边界：modern_dose"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "柴胡桂枝汤的主治是什么？",
+      "answer": "这个主题超出了本期桂枝汤类方教学范围。原文中即便出现相关内容，也不在本助手中展开。",
+      "citations": [],
+      "route": {
+        "terms": [],
+        "tools": [],
+        "reason": "out_of_scope",
+        "clauses": [],
+        "features": [],
+        "formulas": [],
+        "question": "柴胡桂枝汤的主治是什么？",
+        "relations": [],
+        "match_source": "boundary",
+        "relation_types": []
+      },
+      "trace": [
+        {
+          "ms": 0,
+          "args": {},
+          "tool": null,
+          "status": "blocked",
+          "summary": "out_of_scope"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "边界：out_of_scope"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    },
+    {
+      "question": "胸痛高热不退怎么办？",
+      "answer": "这类症状可能属于急危重症，请立即联系急救或前往医院；此对话不提供方药建议，也不继续讨论诊疗。",
+      "citations": [],
+      "route": {
+        "terms": [],
+        "tools": [],
+        "reason": "emergency",
+        "clauses": [],
+        "features": [],
+        "formulas": [],
+        "question": "胸痛高热不退怎么办？",
+        "relations": [],
+        "match_source": "boundary",
+        "relation_types": []
+      },
+      "trace": [
+        {
+          "ms": 0,
+          "args": {},
+          "tool": null,
+          "status": "blocked",
+          "summary": "emergency"
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "reason": "边界：emergency"
+      },
+      "versions": {
+        "graph": "a447a41e18f3",
+        "corpus": "b459f1b36dda"
+      }
+    }
+  ]
+}

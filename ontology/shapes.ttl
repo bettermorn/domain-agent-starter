@@ -1,0 +1,114 @@
+@prefix : <http://example.org/dao#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# ===========================================================================
+# SHACL 形状：校验 data.ttl 的实例数据（做法 B 下逐条声明资源）
+# ===========================================================================
+
+:FormulaShape a sh:NodeShape ;
+    sh:targetClass :Formula ;
+    sh:property [
+        sh:path :name ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "每个方至少要有 name" ;
+    ] ;
+    sh:property [
+        sh:path :composedOf ;
+        sh:class :Herb ;
+    ] ;
+    sh:property [
+        sh:path :modifies ;
+        sh:class :Formula ;
+    ] ;
+    sh:property [
+        sh:path :contrastsWith ;
+        sh:class :Formula ;
+    ] ;
+    sh:property [
+        sh:path :treats ;
+        sh:class :Feature ;
+    ] ;
+    sh:property [
+        sh:path :contraindicatedFor ;
+        sh:class :Feature ;
+    ] ;
+    sh:property [
+        sh:path :citedIn ;
+        sh:class :Clause ;
+    ] .
+
+:HerbShape a sh:NodeShape ;
+    sh:targetClass :Herb ;
+    sh:property [
+        sh:path :name ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "每味药至少要有 name" ;
+    ] .
+
+:FeatureShape a sh:NodeShape ;
+    sh:targetClass :Feature ;
+    sh:property [
+        sh:path :name ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "每个特征至少要有 name" ;
+    ] .
+
+:ClauseShape a sh:NodeShape ;
+    sh:targetClass :Clause ;
+    sh:property [
+        sh:path :clauseNo ;
+        sh:minCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:message "每条条文至少要有整数 clauseNo" ;
+    ] ;
+    sh:property [
+        sh:path :symptomOfClause ;
+        sh:class :Feature ;
+    ] .
+
+:StatementShape a sh:NodeShape ;
+    sh:targetClass :Statement ;
+    sh:property [
+        sh:path :dose ;
+        sh:datatype xsd:string ;
+    ] ;
+    sh:property [
+        sh:path :preparation ;
+        sh:datatype xsd:string ;
+    ] ;
+    sh:property [
+        sh:path :differentiator ;
+        sh:datatype xsd:string ;
+    ] ;
+    sh:property [
+        sh:path :isMainTreatment ;
+        sh:datatype xsd:boolean ;
+    ] .
+
+:StatementShape_annotated a sh:NodeShape ;
+    sh:targetClass owl:Axiom ;
+    sh:property [
+        sh:path owl:annotatedSource ;
+        sh:minCount 1 ;
+    ] ;
+    sh:property [
+        sh:path owl:annotatedProperty ;
+        sh:minCount 1 ;
+    ] ;
+    sh:property [
+        sh:path owl:annotatedTarget ;
+        sh:minCount 1 ;
+    ] .
+
+:PatternShape a sh:NodeShape ;
+    sh:targetClass :Pattern ;
+    sh:property [
+        sh:path :name ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+    ] .

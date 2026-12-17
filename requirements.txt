@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+python-dotenv
+rdflib
+pyshacl
+numpy
+psycopg2-binary
+httpx
+pytest
