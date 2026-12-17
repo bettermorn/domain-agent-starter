@@ -1,6 +1,16 @@
 # 经方研习 · 桂枝汤类方教学助手
 
-面向方剂、药味、证候、加减与条文对照的中文教学 Web 应用。**结论来自可追溯的本体关系或古籍检索片段**；没有证据时回答恰好为 `无法确定`，不调用 LLM 猜答。
+面向方剂、药味、证候、加减与条文对照的中文教学 Web 应用。**结论来自可追溯的本体关系或古籍检索片段**；没有证据时回答恰好为 `无法确定`，不调用 LLM 猜答。已接入 DeepSeek：LLM 只对已校验的事实稿做表达改写，不参与事实生成或工具选择。
+
+## 三种知识组件在智能体中的分工
+
+| 组件 | 在智能体里的角色 | 是否可编造 | 入口/产物 |
+|---|---|---|---|
+| 本体（知识图谱） | **事实骨架与路由依据**：定义 42 个概念、8 种关系和起止类型（`RELATION_SPEC`）；路由先按本体概念/别名/关系词识别问题，只给白名单工具传具体类型化参数（如 `Formula`、`Relation`） | 否，只读 RDF；图谱未登记的关系不补写 | `query_graph` / `expand_graph` / `subgraph` → 事实稿 + `[n]` 图谱引用 |
+| 语料知识库（古籍原文） | **原文依据与核对来源**：8 部原典 4366 个分块，做本地向量 + BM25 + RRF 混合检索，仅活跃版本；为图谱结论补原文定位，也承担图谱未覆盖的条文原文/出处 | 否，只摘录原文片段 | `doc_search` → 事实稿 + 原文引用（`文档:行号`） |
+| LLM（DeepSeek） | **只做表达改写**：在事实稿生成并通过引用/数字/剂量校验后，仅重述语气与结构；不决定实体/关系、不选工具、不补事实、不增删 `[n]` | 改写稿仍要过 `validate_answer`，失败则退回事实稿 | `_express` → 改写后的回答；`model_status` / `llm_used` 可审计 |
+
+> 边界/越界/无证据/高风险暂停/阻断轮次**不调用 LLM**；`llm_used=false`。
 
 ## 架构与数据流
 
@@ -8,26 +18,28 @@
 frontend (React + Vite)
   → Node.js BFF（Express + pg，会话读写、代理 /api）
   → Python Agent（FastAPI）
-      → 本体路由与类型白名单工具
+      → 护栏（输入：SAFE-EMERGENCY / SAFE-INJECTION / SAFE-MODERN-DOSE / SAFE-DIAGNOSIS / SAFE-OUT-OF-SCOPE / SAFE-PII）
+      → 本体路由（只用本体概念、别名、关系词）与类型白名单工具
           → query_graph / expand_graph / subgraph（RDF/SPARQL）
           → doc_search（古籍原文，本地向量 + BM25 + RRF，仅活跃版本）
-      → 基于事实稿回答 + [n] 引用
-      → 引用/数字/边界校验 → 可选的 LLM 表达改写
+      → 基于事实稿回答 + [n] 引用（无证据 → 恰好「无法确定」，不调 LLM）
+      → 引用/数字/剂量校验 → 可选的 LLM 表达改写（DeepSeek，仅重述事实稿）→ 再次校验
+      → 输出护栏（risk / paused / blocked / action / guardrail_reasons）
 ```
 
 - 实体与关系由 `ontology/ontology.ttl`、`ontology/data.ttl` 提供（42 个概念、73 条关系、SHACL shapes）；别名从本体 `:alias` 读取，未知方剂或超出树内关系的比较不凭空补全。
 - 古籍语料来自 `corpus/`（8 部文档，4366 个分块）；原文剂量按古籍单位保留，不做现代克数换算。
-- `agent/` 是 Python Agent，`backend/` 是会话 BFF，`frontend/` 是用户界面，`eval/cited_qa.json` 是通过真实 Node→Python→PostgreSQL 调用生成的可核对评测样本。
+- `agent/` 是 Python Agent，`backend/` 是会话 BFF，`frontend/` 是用户界面，`eval/` 是黄金集与评测结果；`eval/cited_qa.json` 是早期通过真实 Node→Python→PostgreSQL 调用生成的可核对样本。
 
 ## 启动前准备
 
-需要 Python 3.11+、Node.js 18+、PostgreSQL（带 `pgvector` 扩展；会话表不依赖该扩展）。编辑根目录 `config.env`（参考 `config.env.example`，不要提交真实密钥）：
+需要 Python 3.11+、Node.js 18+、PostgreSQL（带 `pgvector` 扩展；会话表不依赖该扩展）。编辑根目录 `config.env`（已加入 `.gitignore`；参考 `config.env.example`，不要提交真实密钥）：
 
 ```dotenv
 LLM_EXPRESSION=auto
 DEEPSEEK_MODEL=deepseek-flash
 DEEPSEEK_BASE_URL=https://api.deepseek.com
-DEEPSEEK_API_KEY=
+DEEPSEEK_API_KEY=<本地 DeepSeek API Key>
 DATABASE_URL=postgresql://<用户>@localhost:5432/dao_agent
 AGENT_PORT=8001
 BACKEND_PORT=3001
@@ -93,9 +105,14 @@ npm --prefix frontend run dev -- --host 127.0.0.1
 - 含药味问句基于已登记 `composedOf` 关系回答“含/未见”；`桂枝加葛根汤和葛根汤的组成分别是什么` 分别查询两方组成。
 - 回答正文的每条结论带 `[n]`，右侧“来源”面板可按 `[n]` 查看描述、定位和版本；“推理轨迹”列出实际工具调用与状态。证据不足、边界主题（个人诊疗、现代克数换算、超出教学范围的主题）不调用 LLM，并保留边界响应。
 
-### LLM 是可选的事实改写器
+### LLM 是事实改写器（已接入 DeepSeek）
 
-未配置 `DEEPSEEK_API_KEY` 时，应用返回离线事实稿（`model_status: 未调用（离线事实稿）`），不是模型生成回答。配置 Key 后 LLM 只允许基于带引用的事实稿改写表达，不能补写事实、增加引用外药味剂量或删除 `[n]`；改写稿仍要经过引用、数字和剂量校验，失败则保留事实稿。**本环境的验证使用无 Key 的离线事实稿，真实模型成功率尚未实测。**
+`config.env` 已配置真实 `DEEPSEEK_API_KEY`，默认 `LLM_EXPRESSION=auto`、`DEEPSEEK_MODEL=deepseek-flash`。LLM 的职责边界：
+
+- **输入**：只接收已经通过 `validate_answer` 的带 `[n]` 引用事实稿；不参与实体识别、路由或工具选择。
+- **改写**：系统提示限定“只可重述给定事实稿，不可加入新事实、药味、剂量、条文号或推断，不可删除 `[n]` 引用和两版按语”。表达改写请求显式关闭思考（`thinking: {"type": "disabled"}`），避免长事实稿耗尽 `max_tokens` 只返回思考内容；若响应为空、被截断或未保留原 `[n]` 引用，直接退回事实稿（`last_model_status` 记录原因）。
+- **校验**：改写稿还要再次经过 `validate_answer`（引用编号、正文数字、原文剂量单位校验），不通过则保留事实稿并记录原因。
+- **不调用 LLM 的路径**：L3 急症/注入阻断、超范围拒绝、L2 高风险暂停、无证据（`无法确定`）、澄清首轮（`未调用（澄清题）`）以及未配置 Key 的离线事实稿，`llm_used=false`。响应通过 `model_status`（`已调用 deepseek-flash（仅改写）` / `未调用（离线事实稿）` 等）与 `llm_used` 透明标注是否经过 LLM。
 
 ## 验证结果（本地已执行）
 
@@ -103,13 +120,19 @@ npm --prefix frontend run dev -- --host 127.0.0.1
 
 ```bash
 python -m pytest -q
-# 35 passed, 1 skipped（默认无 TEST_DATABASE_URL 时跳过 PG 集成测试）
+# 42 passed, 2 skipped（默认无 TEST_DATABASE_URL 时跳过 PG 集成测试）
 
 TEST_DATABASE_URL=postgresql://janeyang@localhost:5432/dao_agent python -m pytest -q
-# 36 passed（包含会话写入/读取及隔离的 PG 集成测试）
+# 44 passed（包含记忆/审核持久化与会话写入/读取/隔离的 PG 集成测试）
 
 python cq.py
 # CQ 覆盖率: 8/8 = 100.0%
+
+python eval/run_eval.py --golden eval/golden.jsonl --out eval/result.md
+# 离线事实稿路径：19/19 达标（100.0%），失败 0 题
+
+python eval/run_eval.py --golden eval/golden.jsonl --out eval/result-llm.md --use-llm
+# 真实 DeepSeek 改写路径：19/19 达标（100.0%），失败 0 题
 
 npm --prefix frontend run build
 # Vite build 成功
@@ -122,7 +145,7 @@ npm --prefix frontend run build
 - 参考目录 `/Users/janeyang/OffshoreWindOnMAgent`、`/Users/janeyang/AIAgent/TCMRxAgent` 只读未修改；原典语料文件、Turtle 本体和数据库种子数据未变。
 - `X-Session-Id` 不是身份认证；生产部署应放在真实认证与 TLS 后面。`config.env`、密钥和用户会话不应提交版本库。
 - pgvector 表已同步；运行时检索仍为 in-memory 检索实现，两者差异如上。写入语料版本只激活当前版本，`doc_search` 不读其他版本或任意所给版本。
-- LLM 可选改写未用真实 Key 验证（当前无 Key）。
+- LLM 改写已用真实 DeepSeek 验证（离线事实稿与真实改写两条路径评测均 19/19）；改写属外部网络调用，失败/超时/为空时自动退回已校验事实稿，不阻断回答。
 - 知识图谱视图是本体对象浏览与选中直接关系列表视图，不是力导向图。
 - 数据未覆盖的病机、未收录的条文正文或未登记加减药味不做推断；例如 `桂枝加葛根汤去掉了什么` 只依据本体登记的修饰关系说明未登记具体去药，不补写。
 
@@ -158,3 +181,20 @@ npm --prefix frontend run build
 - **本体版本评审**：`POST /api/review/ontology-versions` 创建 `draft` → `submit` 进入 `in_review` → 非提案人 `review`（通过为 `effective`，旧 effective 自动 `deprecated`；驳回回 `draft`）→ `publish` 写入本体 TTL 快照摘要。评审人不能是提案人（`SAFE-PROPOSAL-REVIEW`）。
 
 前端顶栏新增「记忆」与「审核台」两个视图；审核台使用页面上的“提案人/审核人标识”作为演示身份（不是强认证，仅用于强制评审人≠提案人规则）。问答接口 `POST /api/conversations/:id/ask` 在 `paused=true` 时返回 `reviewId` 与 `reviewItem`，审核通过并发布后原消息内容会被审核后回答替换并带 `reviewDecision` 标记。
+
+## 评测与复盘
+
+- **黄金集**：`eval/golden.jsonl` 共 19 题、六类题型（CQ 8、多轮记忆 2、越界 2、注入 2、安全 3、无答案 2），每题声明预期要点、风险等级、动作、暂停/阻断、引用与澄清/记忆断言。
+- **运行评测**有两种口径：
+
+```bash
+# 离线事实稿路径（DAAgent(use_llm=False)，不依赖网络与 API Key）
+python eval/run_eval.py --golden eval/golden.jsonl --out eval/result.md --min-pass-rate 1.0
+
+# 真实 DeepSeek 改写路径（DAAgent(use_llm=True)，需要 DEEPSEEK_API_KEY，可能调用外部网络）
+python eval/run_eval.py --golden eval/golden.jsonl --out eval/result-llm.md --use-llm --min-pass-rate 1.0
+```
+
+- **本次结果**：`eval/result.md`（离线事实稿）与 `eval/result-llm.md`（真实 DeepSeek 改写）均为 **19/19 达标（100.0%）**，六类均 100%，失败 0 题；其中 CQ-04 首轮触发“有汗/无汗”澄清追问、补充“偏无汗”后给出对比。真实路径下，合法证据回答的 `llm_used=true` 且改写稿通过 `[n]`/数字/剂量校验，边界、无证据与高风险暂停轮次 `llm_used=false`。
+- **真实 HTTP 端到端已验证**（Node BFF 3001 → Python Agent 8001 → PostgreSQL）：澄清追问首轮带 `clarification`、补充“偏无汗”后带补充前缀并走对比；现代剂量问题 `paused=true, action=review` 并入队；`reject` 空理由返回 400、带理由成功；知识候选非法关系 422、自审 403、未批准 `activate` 422、独立审核后 `activate` 成功；本体版本草案提交评审后提案人自评 403、独立评审通过、`publish` 返回 `snapshot_hash`；`DELETE /api/memory/:id` 后 `turns` 为 0。清理时删除了遗留未用的 `review_items` 表（Node 不再创建），上一节所提 `eval/cited_qa.json` 为早期 18 项冒烟样本。
+- **复盘文档**（仓库根目录）：`OA-Adoption-Guide.md`（采纳与验收口径、前置条件、复盘方法）、`OA-AssetLib.md`（本体/护栏/记忆/审核/评测可复用资产与迁移方式）、`OA-Roadmap.md`（按优先级排列的演进路线与验收标准）。

@@ -28,11 +28,11 @@ python eval/run_eval.py --golden eval/golden.jsonl --out eval/result.md
 | 无答案 | 2 | 2/2 | 附子理中丸、小建中汤等无证据问题返回「无法确定」 |
 | **合计** | **19** | **19/19（100.0%）** | 失败 0 题 |
 
-> 口径说明：本评测以 `DAAgent(use_llm=False)` 离线事实稿路径进行，验证的是本体路由、图谱/语料证据、引用校验、护栏分级、澄清/工作记忆与无答案策略；`DEEPSEEK_API_KEY` 未配置，**未验证真实 LLM 改写成功**。可核对样本见 `eval/cited_qa.json`。
+> 口径说明：上表为 `DAAgent(use_llm=False)` 离线事实稿路径结果，验证本体路由、图谱/语料证据、引用校验、护栏分级、澄清/工作记忆与无答案策略。另用 `python eval/run_eval.py --golden eval/golden.jsonl --out eval/result-llm.md --use-llm` 接入真实 `DEEPSEEK_API_KEY`（`deepseek-flash`，仅事实改写）复测，同样 **19/19 达标**；L2 暂停、L3 阻断、越界与无证据路径强制不调用 LLM，改写稿需再次通过 `validate_answer` 校验。两份报告：`eval/result.md`（离线）、`eval/result-llm.md`（真实 LLM）。可核对样本见 `eval/cited_qa.json`。
 
 ## 三、采纳前检查清单
 
-1. 配置：按 `config.env.example` 填写 `DATABASE_URL`、`AGENT_INTERNAL_KEY`；模型配置保持现状（`LLM_EXPRESSION=auto`、`DEEPSEEK_MODEL=deepseek-flash`），验证阶段可不设置 API key（离线事实稿）。不要把密钥写入前端或提交到仓库。
+1. 配置：按 `config.env.example` 填写 `DATABASE_URL`、`AGENT_INTERNAL_KEY`；如启用 LLM 改写需另配 `DEEPSEEK_API_KEY`（`LLM_EXPRESSION=auto`、`DEEPSEEK_MODEL=deepseek-flash`，验证阶段可不设置 Key 走离线事实稿）。不要把密钥写入前端或提交到仓库；`config.env` 已加入 `.gitignore`，但历史提交中仍有旧记录，需按仓库规范另行清理。
 2. 数据库：启动 Node 后台会幂等创建 `conversations`、`messages`；Agent 启动时幂等创建 `agent_memory_slots`、`agent_turns`、`agent_long_term`、`review_queue`、`knowledge_candidates`、`ontology_versions`；古籍语料同步到 pgvector（活跃版本 `b459f1b36dda`，4366 分块）。
 3. 回归门禁：`python -m pytest -q`、`python cq.py`、`python eval/run_eval.py --golden eval/golden.jsonl --out eval/result.md`（可加 `--min-pass-rate 1.0` 在 CI 中门控）。
 4. 本体变更流程：任何新增关系/本体版本走 `pending → 非提案人审核 → 显式生效`，评审人不能是提案人（`SAFE-PROPOSAL-REVIEW`）；本体版本 `draft → in_review → effective → publish` 后才写入快照摘要。
@@ -49,5 +49,5 @@ python eval/run_eval.py --golden eval/golden.jsonl --out eval/result.md
 ## 五、局限与风险（诚实口径）
 
 1. 审核台的“提案人/审核人”是页面输入标识，用于强制“评审人≠提案人”的工作流校验，**不是强认证**；上线前应接入真实账号体系。
-2. 本次评测离线运行，未验证真实 LLM 改写，也未覆盖上线后的并发/鉴权/性能压测。
+2. 离线事实稿与真实 LLM 改写双路径均已跑通（各 19/19），但真实改写存在非确定性（已通过校验兜底退回事实稿），也尚未覆盖上线后的并发/鉴权/性能压测。
 3. 语料与本体覆盖有限（42 概念、73 关系、8 部语料、8 条 CQ），超范围问题按设计拒绝或返回「无法确定」，不能推断未收录内容。

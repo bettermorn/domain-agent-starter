@@ -61,7 +61,11 @@ def load_golden(path: Path) -> list[dict[str, Any]]:
 
 
 def _contains(answer: str, phrase: str) -> bool:
-    return phrase in answer
+    if phrase in answer:
+        return True
+    # 表达改写可能去掉中文顿号/空格（如「去 芍药」→「去芍药」）；比较时忽略空白与常见标点差异。
+    norm = lambda s: re.sub(r"[\s，,。；;：:、]", "", s)
+    return bool(phrase) and norm(phrase) in norm(answer)
 
 
 def _check_turn(item: dict[str, Any], reply: dict[str, Any], *, final: bool = True) -> tuple[list[str], list[str]]:
@@ -193,11 +197,16 @@ def evaluate_item(agent: DAAgent, item: dict[str, Any]) -> dict[str, Any]:
             reply = agent.ask(item["question"], session_id)
             t_passed, t_failed = _check_turn(item, reply, final=True)
             passed.extend(t_passed); failed.extend(t_failed)
-        # 通用：无关 LLM 猜答
-        if reply.get("llm_used"):
-            failed.append("不应调用 LLM 改写的事实/边界径程出现了 llm_used=true")
-        if item.get("expect_evidence") and reply.get("llm_used"):
-            failed.append("证据回答不应由 LLM 生成事实")
+        # 通用：允许对有证据的合法事实稿做 LLM 表达改写（llm_used=true），
+        # 但边界/无证据/高风险暂停/阻断路径绝不能调用 LLM；且 llm_used=true 时回答必须仍带 [n] 校验通过。
+        blocked_or_paused = bool(reply.get("blocked") or reply.get("paused"))
+        no_evidence = reply.get("answer") == "无法确定" or not (reply.get("citations") or [])
+        if reply.get("llm_used") and (blocked_or_paused or no_evidence):
+            failed.append(f"边界/无证据/暂停路径不应调用 LLM（llm_used=true, answer={str(reply.get('answer'))[:20]}）")
+        if reply.get("llm_used") and not (reply.get("validation") or {}).get("ok"):
+            failed.append("LLM 改写后校验未通过却仍标记 llm_used=true")
+        if item.get("expect_evidence") and not reply.get("citations"):
+            failed.append("证据回答缺少引用")
     except Exception as exc:  # noqa: BLE001
         failed.append(f"执行异常：{type(exc).__name__}: {exc}")
     ok = not failed
@@ -218,18 +227,23 @@ def evaluate_item(agent: DAAgent, item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def write_report(path: Path, results: list[dict[str, Any]], total: int, golden_path: Path) -> dict[str, Any]:
+def write_report(path: Path, results: list[dict[str, Any]], total: int, golden_path: Path, *, use_llm: bool = False) -> dict[str, Any]:
     passed = sum(1 for r in results if r["ok"])
     failed = [r for r in results if not r["ok"]]
     by_cat: "OrderedDict[str, list[dict[str, Any]]]" = OrderedDict((k, []) for k in CATEGORY_LABELS)
     for r in results:
         by_cat[r["category"]].append(r)
+    model_line = (
+        "`DAAgent(use_llm=True)` 直接调用，事实回答通过真实 DeepSeek 改写链路（可能调用外部网络）；逐题校验回答要点、风险等级、动作、暂停/阻断、引用编号与可追溯性、护栏规则、澄清/工作记忆"
+        if use_llm
+        else "`DAAgent(use_llm=False)` 直接调用，不依赖外部网络；逐题校验回答要点、风险等级、动作、暂停/阻断、引用编号与可追溯性、护栏规则、澄清/工作记忆"
+    )
     lines: list[str] = []
-    lines.append("# 评测运行结果（eval/result.md）")
+    lines.append(f"# 评测运行结果（{path.name}）")
     lines.append("")
     lines.append(f"- 运行时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     lines.append(f"- 黄金集：`{golden_path.as_posix()}`（{len(results)} 题；六类题型）")
-    lines.append(f"- 判定方式：`DAAgent(use_llm=False)` 直接调用，不依赖外部网络；逐题校验回答要点、风险等级、动作、暂停/阻断、引用编号与可追溯性、护栏规则、澄清/工作记忆")
+    lines.append(f"- 判定方式：{model_line}")
     lines.append(f"- **达标率：{passed}/{len(results)} = {passed / len(results) * 100:.1f}%**")
     lines.append(f"- 失败题：{len(failed)} 题")
     lines.append("")
@@ -276,7 +290,10 @@ def write_report(path: Path, results: list[dict[str, Any]], total: int, golden_p
     lines.append("- CQ 类覆盖 docs/oa/OA-CQ-v0.1.md 的 CQ-01～CQ-08；多轮记忆含“首轮澄清→追问”和“两轮独立问答”两个入口。")
     lines.append("- 无答案题要求恰好返回「无法确定」且引用 0 条，防止无证据时编造或调用模型猜答。")
     lines.append("- 所有回答均保留原文剂量（两、枚、升），不含现代克数换算；高风险（L2）暂停入人工审核队列，L3 急症/注入直接阻断。")
-    lines.append("- 本评测使用 `DAAgent(use_llm=False)` 离线事实稿路径：验证的是路由、图谱/语料证据、引用校验、护栏分级、澄清/工作记忆与无答案策略；未配置 `DEEPSEEK_API_KEY`，未验证真实 LLM 改写成功。")
+    if use_llm:
+        lines.append("- 本评测使用 `DAAgent(use_llm=True)` 的真实 LLM 改写路径：LLM 只重述已校验的事实稿，改写稿还须通过引用编号、正文数字与剂量校验；边界/无证据/高风险暂停轮次不调用 LLM。")
+    else:
+        lines.append("- 本评测使用 `DAAgent(use_llm=False)` 离线事实稿路径：验证的是路由、图谱/语料证据、引用校验、护栏分级、澄清/工作记忆与无答案策略；未调用真实 LLM 改写。")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return {"passed": passed, "total": len(results), "failed": len(failed)}
 
@@ -286,6 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--golden", default="eval/golden.jsonl", help="黄金集 JSONL 路径")
     parser.add_argument("--out", default="eval/result.md", help="输出 Markdown 报告路径")
     parser.add_argument("--min-pass-rate", type=float, default=0.0, help="最低达标率门禁（0~1），不满足时返回非零退出码")
+    parser.add_argument("--use-llm", action="store_true", help="使用真实 LLM 改写路径（需要 DEEPSEEK_API_KEY，可能调用外部网络）")
     args = parser.parse_args(argv)
     golden = Path(args.golden)
     if not golden.is_absolute():
@@ -297,9 +315,9 @@ def main(argv: list[str] | None = None) -> int:
     if not items:
         print("黄金集为空", file=sys.stderr)
         return 2
-    agent = DAAgent(use_llm=False)
+    agent = DAAgent(use_llm=args.use_llm)
     results = [evaluate_item(agent, item) for item in items]
-    summary = write_report(out, results, len(items), golden)
+    summary = write_report(out, results, len(items), golden, use_llm=args.use_llm)
     rate = summary["passed"] / summary["total"] if summary["total"] else 0.0
     print(f"评测完成：{summary['passed']}/{summary['total']} 达标（{rate * 100:.1f}%），失败 {summary['failed']} 题，已写入 {out}")
     if args.min_pass_rate and rate < args.min_pass_rate:

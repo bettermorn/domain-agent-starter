@@ -29,7 +29,7 @@
 | 澄清与追问 | `agent/agent.py::_clarify_answer`、`agent/agent.py` 中相近方先澄清“有汗/无汗”的分支 | 多轮澄清对继承、工作记忆槽位更新 | 新领域替换澄清点（如滑症/症状分型） |
 | 图谱路由 + 白名单工具 | `agent/route.py`、`agent/tools.py`、`agent/kg.py` | 本体候选识别、关系词路由、工具契约校验、SPARQL/子图/扩展查询 | 工具参数与返回结构通用；只需换 `candidates()` 来源 |
 | 检索与证据校验 | `agent/rag.py`、`agent/agent.py::_synthesize`、`_compositions`、`_formal_answer` | 活跃语料向量+BM25+RRF；事实稿只用图谱/原文，数字不得超出证据；无证据恰好返回「无法确定」 | 复用事实稿合成模板，替换查询关系 |
-| 可选表达改写 | `agent/agent.py::_express` | 仅改写事实稿、保留 `[n]` 引用、不新增事实 | 保留但默认 `LLM_EXPRESSION=auto`；未配置 key 时离线事实稿可用 |
+| LLM 表达改写 | `agent/agent.py::_express_and_reply`、`_express`（DeepSeek `deepseek-flash`，关闭思考） | 仅改写事实稿、保留原 `[n]` 引用编号集合、不新增事实；改写稿再过 `validate_answer`，失败退回事实稿并记 `model_status` | 默认 `LLM_EXPRESSION=auto`；未配置 key 或边界/阻断/暂停/无证据路径不调用 LLM，走离线事实稿 |
 
 ## 四、审核与治理资产
 

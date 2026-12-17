@@ -20,7 +20,7 @@ from .route import REL, Route, route_question
 from .tools import ToolError, ToolRegistry
 
 ROOT = Path(__file__).resolve().parent.parent
-load_dotenv(ROOT / "config.env")
+load_dotenv(ROOT / "config.env", override=True)
 
 
 class DAAgent:
@@ -154,7 +154,7 @@ class DAAgent:
         answer = "\n\n".join(blocks)
         facts = " ".join(x["text"] for x in citations)
         checked, ok, why = validate_answer(answer, citations, facts_text=facts, no_evidence=False)
-        return self._reply(checked, citations, route, trace, clarification=None, model_status="未调用（离线事实稿）", validation={"ok": ok, "reason": why})
+        return self._express_and_reply(checked, citations, route, trace, facts=facts, validation={"ok": ok, "reason": why})
 
     def _graph_question(self, question: str, route: Route, trace: list[dict[str, Any]]) -> dict[str, Any]:
         rows: dict[str, list[dict[str, Any]]] = {}
@@ -464,16 +464,32 @@ class DAAgent:
             return self._reply("无法确定", [], route, trace, clarification=None, model_status="未调用")
         answer = "\n\n".join(graph_lines)
         facts = " ".join(str(x.get("text", "")) + " " + answer for x in c)
+        checked, ok, why = validate_answer(answer, c, facts_text=facts, no_evidence=False)
+        return self._express_and_reply(checked, c, route, trace, facts=facts, validation={"ok": ok, "reason": why})
+
+    def _express_and_reply(self, answer: str, citations: list[dict[str, Any]], route: Route, trace: list[dict[str, Any]], *, facts: str, validation: dict[str, Any]) -> dict[str, Any]:
+        """可选 LLM 表达改写：只重述已校验的事实稿；改写稿必须再次通过引用/数字/剂量校验，否则退回事实稿。"""
         model_status = "未调用（离线事实稿）"
         if self.use_llm:
-            polished = self._express(answer, c)
-            if polished:
-                model_status = f"已调用 {self.model}（仅改写）"
-                answer = polished
-            else:
+            if not os.getenv("DEEPSEEK_API_KEY"):
+                self.last_model_status = "未配置 API Key，使用事实稿"
                 model_status = self.last_model_status
-        checked, ok, why = validate_answer(answer, c, facts_text=facts, no_evidence=False)
-        return self._reply(checked, c, route, trace, clarification=None, model_status=model_status, validation={"ok": ok, "reason": why})
+            elif not validation.get("ok") or answer == "无法确定":
+                model_status = "未调用（事实稿校验未通过，保留事实稿）"
+            else:
+                polished = self._express(answer, citations)
+                if polished:
+                    checked, ok, why = validate_answer(polished, citations, facts_text=facts, no_evidence=False)
+                    if ok:
+                        answer = checked
+                        model_status = f"已调用 {self.model}（仅改写）"
+                        validation = {"ok": True, "reason": why}
+                    else:
+                        self.last_model_status = f"改写稿未通过校验（{why}），保留事实稿"
+                        model_status = self.last_model_status
+                else:
+                    model_status = self.last_model_status or "模型未返回可用改写，保留事实稿"
+        return self._reply(answer, citations, route, trace, clarification=None, model_status=model_status, validation=validation)
 
     def _express(self, draft: str, citations: list[dict[str, Any]]) -> str | None:
         key = os.getenv("DEEPSEEK_API_KEY")
@@ -482,15 +498,27 @@ class DAAgent:
             return None
         endpoint = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/") + "/chat/completions"
         messages = [{"role": "system", "content": "你是教学问答的表达改写器。只可重述给定事实稿，不可加入新事实、药味、剂量、条文号或推断，不可删除[n]引用和两版按语；只能输出中文要点，不输出诊疗建议。"}, {"role": "user", "content": draft}]
-        body = json.dumps({"model": self.model, "messages": messages, "temperature": 0, "max_tokens": 1200}, ensure_ascii=False).encode()
+        # 表达改写不需要思考链；关闭思考可避免长事实稿耗尽 max_tokens 而只返回 reasoning_content（不能当作回答）。
+        body = json.dumps({"model": self.model, "messages": messages, "temperature": 0, "max_tokens": 1600, "thinking": {"type": "disabled"}}, ensure_ascii=False).encode()
         req = urllib.request.Request(endpoint, data=body, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+        draft_refs = set(re.findall(r"\[(\d+)\]", draft))
+        self.last_model_status = ""
         try:
-            with urllib.request.urlopen(req, timeout=20) as response:
+            with urllib.request.urlopen(req, timeout=30) as response:
                 payload = json.load(response)
-            text = payload["choices"][0]["message"].get("content") or ""
-            # 改写后的数字、句子也必须在草稿中可复现；仅作润色，不能借改写引入事实。
-            if not text.strip() or text.count("[") < draft.count("["):
-                self.last_model_status = "改写稿丢失引用，保留事实稿"
+            choice = payload["choices"][0]
+            message = choice.get("message") or {}
+            text = message.get("content") or ""
+            # 改写后的数字、句子也必须在草稿中可复现；仅作润色，不能借改写引入事实或删引用。
+            if not text.strip():
+                if choice.get("finish_reason") == "length" or message.get("reasoning_content"):
+                    self.last_model_status = "模型只返回了思考内容/被截断，保留事实稿"
+                else:
+                    self.last_model_status = "模型返回空内容，保留事实稿"
+                return None
+            out_refs = set(re.findall(r"\[(\d+)\]", text))
+            if not draft_refs.issubset(out_refs):
+                self.last_model_status = "改写稿未保留原 [n] 引用，保留事实稿"
                 return None
             return text.strip()
         except urllib.error.HTTPError as exc:

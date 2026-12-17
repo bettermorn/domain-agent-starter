@@ -13,36 +13,6 @@ function clampText(value, max = 500) {
   return value.trim().slice(0, max);
 }
 
-function publicReviewRow(row) {
-  if (!row) return null;
-  const payload = row.payload ?? {};
-  const status = row.status;
-  return {
-    id: row.id,
-    title: row.title,
-    question: payload.question ?? "",
-    reasons: payload.reasons ?? [],
-    violations: payload.violations ?? [],
-    risk: payload.risk ?? "L2",
-    riskName: payload.risk_name ?? "高风险·暂停",
-    sessionId: payload.sessionId ?? null,
-    conversationId: payload.conversationId ?? null,
-    userIdHash: payload.userKey ?? null,
-    messageId: payload.messageId ?? null,
-    proposer: row.proposer,
-    reviewer: row.reviewer ?? null,
-    decision: row.decision ?? null,
-    comment: row.comment ?? null,
-    status,
-    statusLabel: row.status_label,
-    createdAt: row.created_at,
-    reviewedAt: row.reviewed_at,
-    effectiveAt: row.effective_at,
-    proposed: payload.proposed ?? "",
-    note: "高风险规则硬暂停：须独立审核人查看命中理由后通过、驳回或修改，发布结果才会替换原会话中的暂定边界提示；L3 阻断不进入审核。",
-  };
-}
-
 function sendAgentError(res, error, fallback = "审核服务暂不可用") {
   if (error?.agentDetail) return res.status(error.agentStatus || 502).json({ detail: error.agentDetail });
   return res.status(502).json({ detail: fallback });
@@ -60,15 +30,7 @@ export function createApp({ databaseUrl, agentUrl, internalKey, fetchImpl = fetc
       id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
       role TEXT NOT NULL, content TEXT NOT NULL, payload JSONB,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    );
-    CREATE TABLE IF NOT EXISTS review_items (
-      id TEXT PRIMARY KEY, title TEXT NOT NULL, payload JSONB NOT NULL DEFAULT '{}',
-      status TEXT NOT NULL DEFAULT 'pending_review', proposer TEXT NOT NULL,
-      reviewer TEXT, decision TEXT, comment TEXT,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT now(), reviewed_at TIMESTAMPTZ, effective_at TIMESTAMPTZ,
-      conversation_id TEXT, message_id TEXT
-    );
-    CREATE INDEX IF NOT EXISTS review_items_status_idx ON review_items(status, created_at DESC);`).catch((error) => { app.locals.databaseError = error.message; return null; }) : Promise.resolve(null);
+    );`).catch((error) => { app.locals.databaseError = error.message; return null; }) : Promise.resolve(null);
 
   app.locals.ready = ready;
   app.locals.pool = pool;
@@ -304,17 +266,6 @@ export function createApp({ databaseUrl, agentUrl, internalKey, fetchImpl = fetc
   });
 
   // ---------------- 高风险问答人工审核队列 ----------------
-  const reviewLabels = {
-    pending_review: "高风险暂停·待人工审核",
-    published: "已发布（人工修改/确认）",
-    rejected: "已驳回（保持暂停边界提示）",
-  };
-  const pendingCount = async () => {
-    if (!pool) return 0;
-    const r = await pool.query("SELECT COUNT(*)::int AS count FROM review_items WHERE status='pending_review'").catch(() => ({ rows: [{ count: 0 }] }));
-    return r.rows[0].count;
-  };
-
   app.get("/api/review-queue", async (req, res) => {
     try {
       const status = clampText(String(req.query?.status || ""), 20);
