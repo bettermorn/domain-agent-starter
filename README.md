@@ -2,6 +2,25 @@
 
 面向方剂、药味、证候、加减与条文对照的中文教学 Web 应用。**结论来自可追溯的本体关系或古籍检索片段**；没有证据时回答恰好为 `无法确定`，不调用 LLM 猜答。已接入 DeepSeek：LLM 只对已校验的事实稿做表达改写，不参与事实生成或工具选择。
 
+
+# 代码说明
+
+代码采用DeepSeek Flash模型基于以下提示词生成
+
+1. [Lab 1-Task 1 给 CodeBuddy 的提示词：抽术语](https://github.com/bettermorn/FDExOAAIAgent/blob/main/courseware/FDExOAAIAgent.md#lab-1-task-1-%E7%BB%99-codebuddy-%E7%9A%84%E6%8F%90%E7%A4%BA%E8%AF%8D%E6%8A%BD%E6%9C%AF%E8%AF%AD)
+[Lab 1-Task 2 给 CodeBuddy 的提示词：生成CQ和Agent设计卡](https://github.com/bettermorn/FDExOAAIAgent/blob/main/courseware/FDExOAAIAgent.md#lab-1-task-2-%E7%BB%99-codebuddy-%E7%9A%84%E6%8F%90%E7%A4%BA%E8%AF%8D%E7%94%9F%E6%88%90cq%E5%92%8Cagent%E8%AE%BE%E8%AE%A1%E5%8D%A1)
+
+2.  [Lab 2-Task1 给 CodeBuddy 的提示词：生成本体](https://github.com/bettermorn/FDExOAAIAgent/blob/main/courseware/FDExOAAIAgent.md#lab-2-task1-%E7%BB%99-codebuddy-%E7%9A%84%E6%8F%90%E7%A4%BA%E8%AF%8D%E7%94%9F%E6%88%90%E6%9C%AC%E4%BD%93)
+[Lab 2-Task2 给 CodeBuddy 的提示词：关系类型写成声明，测试CQ覆盖率](https://github.com/bettermorn/FDExOAAIAgent/blob/main/courseware/FDExOAAIAgent.md#lab-2-task2-%E7%BB%99-codebuddy-%E7%9A%84%E6%8F%90%E7%A4%BA%E8%AF%8D%E5%85%B3%E7%B3%BB%E7%B1%BB%E5%9E%8B%E5%86%99%E6%88%90%E5%A3%B0%E6%98%8E%E6%B5%8B%E8%AF%95cq%E8%A6%86%E7%9B%96%E7%8E%87)
+
+3.  [Lab 3-Task 1 给CodeBuddy的提示词： 实现智能体功能](https://github.com/bettermorn/FDExOAAIAgent/blob/main/courseware/FDExOAAIAgent.md#lab-3-task-1-%E7%BB%99codebuddy%E7%9A%84%E6%8F%90%E7%A4%BA%E8%AF%8D-%E5%AE%9E%E7%8E%B0%E6%99%BA%E8%83%BD%E4%BD%93%E5%8A%9F%E8%83%BD)
+[Lab 3-Task 2 给CodeBuddy的提示词： 接入真实的API_KEY](https://github.com/bettermorn/FDExOAAIAgent/blob/main/courseware/FDExOAAIAgent.md#lab-3-task-2-%E7%BB%99codebuddy%E7%9A%84%E6%8F%90%E7%A4%BA%E8%AF%8D-%E6%8E%A5%E5%85%A5%E7%9C%9F%E5%AE%9E%E7%9A%84api_key)
+
+4. [Lab 4 给CodeBuddy的提示词： 实现智能体的记忆、护栏与人工审核功能](https://github.com/bettermorn/FDExOAAIAgent/blob/main/courseware/FDExOAAIAgent.md#lab-4-%E7%BB%99codebuddy%E7%9A%84%E6%8F%90%E7%A4%BA%E8%AF%8D-%E5%AE%9E%E7%8E%B0%E6%99%BA%E8%83%BD%E4%BD%93%E7%9A%84%E8%AE%B0%E5%BF%86%E6%8A%A4%E6%A0%8F%E4%B8%8E%E4%BA%BA%E5%B7%A5%E5%AE%A1%E6%A0%B8%E5%8A%9F%E8%83%BD)
+   
+5.  [Lab 5 给CodeBuddy的提示词： 生成评测文件](https://github.com/bettermorn/FDExOAAIAgent/blob/main/courseware/FDExOAAIAgent.md#lab-5-%E7%BB%99codebuddy%E7%9A%84%E6%8F%90%E7%A4%BA%E8%AF%8D-%E7%94%9F%E6%88%90%E8%AF%84%E6%B5%8B%E6%96%87%E4%BB%B6)
+
+
 ## 三种知识组件在智能体中的分工
 
 | 组件 | 在智能体里的角色 | 是否可编造 | 入口/产物 |
