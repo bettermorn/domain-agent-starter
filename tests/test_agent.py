@@ -26,6 +26,9 @@ def test_graph_loading_and_candidate_types() -> None:
     assert len(c["formula"]) == 7 and len(c["herb"]) == 10
     assert set(c["clause"]) == {"12", "14", "20", "21", "31", "35", "42", "63", "162", "234", "276", "372", "387"}
     assert len(kg.version) == 12 and len(set(n["id"] for n in kg.concepts.values())) == 42
+    props_edges = [e for e in kg.edges if e.get("props")]
+    assert len(props_edges) == 16
+    assert any(e["props"].get("dose") for e in props_edges if e["relation"] == "composedOf")
 
 
 def test_actual_sparql_edges_and_axiom_properties() -> None:

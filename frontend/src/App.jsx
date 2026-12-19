@@ -212,9 +212,245 @@ function ReviewDesk({ owner, onRefreshPending }) {
   </div>;
 }
 
+const GRAPH_LAYERS = [
+  { key: "pattern", types: ["Pattern"], label: "证候", en: "Pattern", y: 70 },
+  { key: "formula", types: ["Formula"], label: "方剂", en: "Formula", y: 230 },
+  { key: "herb", types: ["Herb"], label: "药味", en: "Herb", y: 390, x0: 70, x1: 900 },
+  { key: "clause", types: ["Clause"], label: "条文", en: "Clause", y: 550, x0: 70, x1: 1280 },
+  { key: "feature", types: ["Feature"], label: "证候 / 鉴别点", en: "Feature", y: 710 },
+];
+const GRAPH_H = 780;
+const GRAPH_W = 1280;
+const NODE_ORDER = { Pattern: 0, Formula: 1, Herb: 2, Clause: 3, Feature: 4 };
+
+function edgeProp(e) {
+  const p = e.props || {};
+  if (p.dose) return `${p.dose}${p.preparation ? `，${p.preparation}` : ""}`;
+  if (p.differentiator) return p.differentiator;
+  if (p.addedHerb) return `加${p.addedHerb}${p.addedDose ? ` ${p.addedDose}` : ""}`;
+  if (p.removedHerb) return `去${p.removedHerb}`;
+  if (p.isMainTreatment === true) return "主治";
+  if (p.isMainTreatment === false) return "非主治引用";
+  return "";
+}
+
+function edgeLabelText(rel, prop) { return prop ? `${rel} · ${prop}` : rel; }
+
+function labelWidth(text) {
+  let w = 0;
+  for (const ch of text) w += ch.charCodeAt(0) > 255 ? 12.2 : 6.8;
+  return w + 14;
+}
+
+function clampNum(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+function buildGraphLayout(graph) {
+  const nodes = graph.nodes;
+  const edges = graph.edges;
+  const name = (id) => graph.nodes.find((n) => n.id === id)?.name || "";
+  const layerIndex = new Map(nodes.map((n) => [n.id, NODE_ORDER[n.type] ?? 0]));
+  const neighbors = new Map(nodes.map((n) => [n.id, []]));
+  for (const e of edges) {
+    if (!neighbors.has(e.source) || !neighbors.has(e.target)) continue;
+    neighbors.get(e.source).push(e.target);
+    neighbors.get(e.target).push(e.source);
+  }
+  const widthOf = (n) => (n.type === "Clause" ? 34 : Math.max(40, String(n.name).length * 14 + 20));
+  const layerOfNode = (n) => GRAPH_LAYERS.find((l) => l.types.includes(n.type)) || { y: 0 };
+  // 1) 每层定义水平区间（不重叠），层数固定。
+  const ranges = {
+    0: [0, 1],
+    1: [0.14, 0.86],
+    2: [0.02, 0.72],
+    3: [0.02, 0.98],
+    4: [0.02, 0.98],
+  };
+  const pos = new Map();
+  const xOf = new Map();
+  for (const layer of GRAPH_LAYERS) {
+    const li = NODE_ORDER[layer.types[0]] ?? 0;
+    const [a, b] = ranges[li] || [0.02, 0.98];
+    const x0 = a * GRAPH_W, x1 = b * GRAPH_W;
+    const items = nodes.filter((n) => layer.types.includes(n.type));
+    if (!items.length) continue;
+    const total = items.reduce((s, n) => s + widthOf(n), 0);
+    const gap = items.length > 1 ? (x1 - x0 - total) / (items.length - 1) : 0;
+    // 初始顺序按邻居在上一层的平均位置排序（没有邻居的按名字排序），减少交叉。
+    const initial = items.slice().sort((p, q) => {
+      const px = xOf.get(p.id) ?? (p.type === "Clause" ? Number(p.name) : 0);
+      const qx = xOf.get(q.id) ?? (q.type === "Clause" ? Number(q.name) : 0);
+      if (p.type === "Clause" && q.type === "Clause") return Number(p.name) - Number(q.name);
+      return px - qx || String(p.name).localeCompare(String(q.name), "zh-Hans-CN");
+    });
+    let cursor = x0;
+    for (const n of initial) { xOf.set(n.id, cursor + widthOf(n) / 2); cursor += widthOf(n) + gap; }
+  }
+  // 2) 迭代：按邻居平均 x 排序后重新等距铺满本层区间（不越层、不重叠）。
+  for (let pass = 0; pass < 8; pass += 1) {
+    for (const layer of GRAPH_LAYERS) {
+      const li = NODE_ORDER[layer.types[0]] ?? 0;
+      const [a, b] = ranges[li] || [0.02, 0.98];
+      const x0 = a * GRAPH_W, x1 = b * GRAPH_W;
+      const items = nodes.filter((n) => layer.types.includes(n.type));
+      if (!items.length) continue;
+      const total = items.reduce((s, n) => s + widthOf(n), 0);
+      const gap = items.length > 1 ? (x1 - x0 - total) / (items.length - 1) : 0;
+      const order = items.slice().sort((p, q) => {
+        const avg = (n) => {
+          const ns = neighbors.get(n.id) || [];
+          const xs = ns.map((id) => xOf.get(id)).filter((v) => typeof v === "number");
+          return xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : xOf.get(n.id);
+        };
+        return avg(p) - avg(q) || String(p.name).localeCompare(String(q.name), "zh-Hans-CN");
+      });
+      let cursor = x0;
+      for (const n of order) { xOf.set(n.id, cursor + widthOf(n) / 2); cursor += widthOf(n) + gap; }
+    }
+  }
+  for (const n of nodes) pos.set(n.id, { x: xOf.get(n.id), y: layerOfNode(n).y });
+  return pos;
+}
+
+function bendPoints(e, pos, id) {
+  const s = pos.get(e.source), t = pos.get(e.target);
+  if (!s || !t) return null;
+  if (e.relation === "contrastsWith" || e.relation === "modifies") {
+    let seed = 0;
+    for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) % 97;
+    const dir = (seed % 2 === 0 ? 1 : -1) * (e.relation === "contrastsWith" ? 44 : -26);
+    const mx = (s.x + t.x) / 2, my = (s.y + t.y) / 2;
+    const qx = mx, qy = my + dir;
+    return { c: [qx, qy], mid: [0.25 * s.x + 0.5 * qx + 0.25 * t.x, 0.25 * s.y + 0.5 * qy + 0.25 * t.y] };
+  }
+  return { c: null, mid: [(s.x + t.x) / 2, (s.y + t.y) / 2] };
+}
+
+function GraphCanvas({ graph, selected, focusId, setFocusId }) {
+  const layout = useMemo(() => buildGraphLayout(graph), [graph]);
+  const [vis, setVis] = useState({});
+  const [vb, setVb] = useState({ x: 0, y: 0, w: GRAPH_W, h: GRAPH_H });
+  const svgRef = useRef(null);
+  const drag = useRef(null);
+  const nodeById = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph]);
+  const edgeKey = (e) => `${e.source}|${e.relation}|${e.target}`;
+  const neighbors = useMemo(() => {
+    const m = new Map();
+    for (const e of graph.edges) {
+      if (!m.has(e.source)) m.set(e.source, new Set());
+      if (!m.has(e.target)) m.set(e.target, new Set());
+      m.get(e.source).add(e.target);
+      m.get(e.target).add(e.source);
+    }
+    return m;
+  }, [graph]);
+  const nodeVisible = (n) => vis[n.type] !== false;
+  const edgeVisible = (e) => {
+    const a = nodeById.get(e.source), b = nodeById.get(e.target);
+    return Boolean(a && b) && nodeVisible(a) && nodeVisible(b) && vis[e.relation] !== false;
+  };
+  const focus = focusId ? neighbors.get(focusId) : null;
+  const isEmphasized = (id) => !focusId || id === focusId || focus.has(id);
+  const visCount = graph.nodes.filter(nodeVisible).length;
+
+  const zoom = (factor, cx, cy) => {
+    setVb((old) => {
+      const nw = clampNum(old.w * factor, 260, GRAPH_W * 1.4);
+      const nh = clampNum(old.h * factor, 190, GRAPH_H * 1.4);
+      const px = cx ?? old.x + old.w / 2, py = cy ?? old.y + old.h / 2;
+      const nx = clampNum(px - (px - old.x) * (nw / old.w), -120, GRAPH_W + 120 - nw);
+      const ny = clampNum(py - (py - old.y) * (nh / old.h), -120, GRAPH_H + 120 - nh);
+      return { x: nx, y: ny, w: nw, h: nh };
+    });
+  };
+  const localPoint = (evt) => {
+    const rect = svgRef.current.getBoundingClientRect();
+    return { x: vb.x + ((evt.clientX - rect.left) / rect.width) * vb.w, y: vb.y + ((evt.clientY - rect.top) / rect.height) * vb.h };
+  };
+  const onWheel = (evt) => {
+    evt.preventDefault();
+    const p = localPoint(evt);
+    zoom(evt.deltaY > 0 ? 1.12 : 0.9, p.x, p.y);
+  };
+  const onDown = (evt) => {
+    if (evt.button !== 0) return;
+    const p = localPoint(evt);
+    drag.current = { px: p.x, py: p.y, x: vb.x, y: vb.y };
+  };
+  const onMove = (evt) => {
+    if (!drag.current) return;
+    const p = localPoint(evt);
+    setVb((old) => ({ ...old, x: drag.current.x - (p.x - drag.current.px), y: drag.current.y - (p.y - drag.current.py) }));
+  };
+  const onUp = () => { drag.current = null; };
+
+  return <div className="graph-canvas-wrap">
+    <div className="graph-toolbar">
+      <div className="graph-layer-legend" aria-label="节点类型筛选">
+        {GRAPH_LAYERS.map((l) => <button key={l.key} className={`graph-toggle ${vis[l.types[0]] === false ? "off" : "on"}`} onClick={() => setVis((old) => ({ ...old, [l.types[0]]: old[l.types[0]] === false }))}><i className={`dot ${l.key}`} />{l.label}<small>{graph.nodes.filter((n) => l.types.includes(n.type)).length}</small></button>)}
+      </div>
+      <div className="graph-rel-legend">
+        {Object.keys(REL_LABELS).map((rel) => <button key={rel} className={`graph-toggle ${vis[rel] === false ? "off" : "on"} rel-${rel}`} onClick={() => setVis((old) => ({ ...old, [rel]: old[rel] === false }))}><i className={`line rel-${rel}`} />{REL_LABELS[rel]}<small>{graph.edges.filter((e) => e.relation === rel).length}</small></button>)}
+      </div>
+      <div className="graph-actions">
+        <button onClick={() => zoom(0.85)} aria-label="放大">＋</button>
+        <button onClick={() => zoom(1.18)} aria-label="缩小">－</button>
+        <button onClick={() => setVb({ x: 0, y: 0, w: GRAPH_W, h: GRAPH_H })}>复位</button>
+        <span className="small">{visCount} / {graph.nodes.length} 概念可见 · 滚轮缩放 · 拖拽平移 · 点击节点聚焦</span>
+      </div>
+    </div>
+    <svg ref={svgRef} className="graph-svg" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img" aria-label="本体关系图" onWheel={onWheel} onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp} onClick={(evt) => { if (evt.target === evt.currentTarget) setFocusId(null); }}>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3a48c" /></marker>
+        <marker id="arrow-strong" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9f3529" /></marker>
+      </defs>
+      <g className="graph-svg-inner">
+        {GRAPH_LAYERS.map((l) => <g key={l.key} className="graph-layer-caption"><text x={14} y={l.y - 46}>{l.label} · {l.en}</text><line x1={14} y1={l.y - 38} x2={GRAPH_W - 14} y2={l.y - 38} /></g>)}
+        {graph.edges.map((e) => {
+          if (!edgeVisible(e)) return null;
+          const s = layout.get(e.source), t = layout.get(e.target);
+          if (!s || !t) return null;
+          const b = bendPoints(e, layout, edgeKey(e));
+          if (!b) return null;
+          const rel = REL_LABELS[e.relation] || e.relation;
+          const prop = edgeProp(e);
+          const active = isEmphasized(e.source) && isEmphasized(e.target);
+          const strong = focusId && active;
+          const d = b.c ? `M${s.x},${s.y} Q${b.c[0]},${b.c[1]} ${t.x},${t.y}` : `M${s.x},${s.y} L${t.x},${t.y}`;
+          const mid = b.mid;
+          return <g key={edgeKey(e)} className={`graph-edge rel-${e.relation} ${active ? "" : "faded"}`}>
+            <title>{`${nodeById.get(e.source)?.name} → ${nodeById.get(e.target)?.name} · ${rel}${prop ? ` · ${prop}` : ""}`}</title>
+            <path d={d} markerEnd={strong ? "url(#arrow-strong)" : "url(#arrow)"} stroke={strong ? "#9f3529" : undefined} />
+            {active && e.relation !== "composedOf" && <g className="edge-label" transform={`translate(${mid[0]},${mid[1]})`}>
+              <rect x={-labelWidth(edgeLabelText(rel, prop)) / 2} y={-10} width={labelWidth(edgeLabelText(rel, prop))} height={20} rx={4} />
+              <text textAnchor="middle" y={4}>{edgeLabelText(rel, prop)}</text>
+            </g>}
+          </g>;
+        })}
+        {graph.nodes.map((n) => {
+          if (!nodeVisible(n)) return null;
+          const p = layout.get(n.id);
+          if (!p) return null;
+          const w = n.type === "Clause" ? 48 : Math.max(44, String(n.name).length * 14 + 22);
+          const h = 32;
+          const active = isEmphasized(n.id);
+          return <g key={n.id} className={`graph-node type-${n.type.toLowerCase()} ${active ? "" : "faded"} ${focusId === n.id ? "focused" : ""}`} transform={`translate(${p.x},${p.y})`} onClick={(evt) => { evt.stopPropagation(); setFocusId(focusId === n.id ? null : n.id); }}>
+            <title>{`${n.name}（${TYPE_LABELS[n.type] || n.type}）${(neighbors.get(n.id) || new Set()).size} 个邻居`}</title>
+            <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={n.type === "Herb" ? 16 : 7} />
+            <text textAnchor="middle" y={5}>{n.type === "Clause" ? `第${n.name}条` : n.name}</text>
+          </g>;
+        })}
+      </g>
+    </svg>
+    <div className="graph-detail">
+      {focusId && nodeById.get(focusId) ? <div><b>{nodeById.get(focusId).name}</b><span className="small">（{TYPE_LABELS[nodeById.get(focusId).type]}） · 点击空白或再次点击节点取消聚焦</span></div> : <span className="small">点击图中任意节点，可高亮其直接相邻的方 / 药 / 条文 / 证候；点击下方卡片查看逐条属性与来源。</span>}
+    </div>
+  </div>;
+}
+
 function GraphPanel({ graph }) {
   const [kind, setKind] = useState("formula");
   const [name, setName] = useState("");
+  const [focusId, setFocusId] = useState(null);
   const groups = useMemo(() => {
     if (!graph) return [];
     const map = new Map();
@@ -225,26 +461,27 @@ function GraphPanel({ graph }) {
     for (const e of graph.edges) {
       if (map.has(e.source)) map.get(e.source).edges.push(e);
     }
-    return [...map.values()];
+    return map.values();
   }, [graph]);
-  const selected = groups.find((g) => g.name === name) || groups[0];
+  const groupList = useMemo(() => [...groups], [groups]);
+  const selected = groupList.find((g) => g.name === name) || groupList[0];
   if (!graph) return <div className="loading">加载本体…</div>;
   const names = new Map(graph.nodes.map((n) => [n.id, n.name]));
-  const nodeMap = new Map(graph.nodes.map((n) => [n.id, n]));
   const incoming = selected ? graph.edges.filter((e) => e.target === selected.id) : [];
   const out = selected ? graph.edges.filter((e) => e.source === selected.id) : [];
   const edgeRow = (e) => {
     const p = e.props || {};
-    const value = p.dose || p.differentiator || p.addedHerb || p.removedHerb || (p.isMainTreatment === true ? "主治" : p.isMainTreatment === false ? "非主治引用" : "");
-    return <div key={`${e.source}-${e.relation}-${e.target}`} className="edge-row"><span className="edge-rel">{REL_LABELS[e.relation] || e.relation}</span><span>{names.get(e.source)} → {names.get(e.target)}</span>{value && <em>{p.addedHerb ? `加${p.addedHerb} ${p.addedDose || ""}` : p.removedHerb ? `去${p.removedHerb}` : value}</em>}{p.source && <code>{p.source}</code>}</div>;
+    const value = edgeProp(e);
+    return <div key={`${e.source}-${e.relation}-${e.target}`} className="edge-row"><span className="edge-rel">{REL_LABELS[e.relation] || e.relation}</span><span>{names.get(e.source)} → {names.get(e.target)}</span>{value && <em>{value}</em>}{p.source && <code>{p.source}</code>}</div>;
   };
   const filter = kind === "formula" ? "Formula" : kind === "pattern" ? "Pattern" : kind === "herb" ? "Herb" : "Feature";
   const list = graph.nodes.filter((n) => n.type === filter);
   return <div className="knowledge">
     <div className="k-header"><div><div className="section-label">本体图谱 · 版本 {graph.version}</div><h2>从方到药，从条文到方证</h2></div><div className="stats"><span><b>{graph.nodes.length}</b> 概念</span><span><b>{graph.edges.length}</b> 关系</span><span><b>{graph.shapes?.length || 0}</b> SHACL 形状</span></div></div>
+    <section className="graph-section"><div className="section-label">关系图 · 证候 → 方剂 → 药味 / 条文 / 证候（按本体 relation 布局，非力导向）</div><GraphCanvas graph={graph} selected={selected} focusId={focusId} setFocusId={setFocusId} /></section>
     <div className="ontology-tables">
-      <section><div className="section-label">方剂与加减 / 鉴别 / 主治</div><div className="formula-grid">{groups.map((g) => <button key={g.id} className={`formula-card ${selected?.id === g.id ? "selected" : ""}`} onClick={() => { setName(g.name); setKind(g.type === "Formula" ? "formula" : "pattern"); }}><b>{g.name}</b><small>{g.type === "Formula" ? `${g.edges.length} 条直接关系` : TYPE_LABELS[g.type]}</small></button>)}</div></section>
-      {selected && <section className="focus-block"><div className="section-label">当前聚焦：{selected.name}</div><p className="small">此视图展示图谱中直接关系及 per-edge 属性。具体条文正文若为空会原样保留，不补写。</p><div className="edge-stack">{out.map(edgeRow)}{incoming.map(edgeRow)}{!out.length && !incoming.length && <span className="small">无登记关系</span>}</div></section>}
+      <section><div className="section-label">方剂与加减 / 鉴别 / 主治</div><div className="formula-grid">{groupList.map((g) => <button key={g.id} className={`formula-card ${selected?.id === g.id ? "selected" : ""}`} onClick={() => { setName(g.name); setKind(g.type === "Formula" ? "formula" : "pattern"); setFocusId(g.id); }}><b>{g.name}</b><small>{g.type === "Formula" ? `${g.edges.length} 条直接关系` : TYPE_LABELS[g.type]}</small></button>)}</div></section>
+      {selected && <section className="focus-block"><div className="section-label">当前聚焦：{selected.name}</div><p className="small">此视图展示图谱中直接关系及每条边的属性与来源。具体条文正文若为空会原样保留，不补写。</p><div className="edge-stack">{out.map(edgeRow)}{incoming.map(edgeRow)}{!out.length && !incoming.length && <span className="small">无登记关系</span>}</div></section>}
       <section><div className="section-label">对象浏览</div><div className="kind-tabs">{[["formula", "方"], ["herb", "药"], ["feature", "证候 / 鉴别点"], ["pattern", "证候 Pattern"]].map(([k, label]) => <button key={k} className={kind === k ? "active" : ""} onClick={() => setKind(k)}>{label}</button>)}</div><div className="object-cloud">{list.map((n) => <span key={n.id} className={`node ${n.type.toLowerCase()}`} title={n.id}>{n.name}</span>)}</div></section>
     </div>
   </div>;

@@ -72,8 +72,9 @@ class KnowledgeGraph:
         self.clause_uri = {v["name"]: k for k, v in self.concepts.items() if v["type"] == "Clause"}
 
     def _annotation(self, src: Any, rel: Any, tgt: Any) -> Any:
-        for ann in self.graph.subjects(URI("annotatedSource"), src):
-            if self.graph.value(ann, URI("annotatedProperty")) == rel and self.graph.value(ann, URI("annotatedTarget")) == tgt:
+        owl = "http://www.w3.org/2002/07/owl#"
+        for ann in self.graph.subjects(URI(owl + "annotatedSource"), src):
+            if self.graph.value(ann, URI(owl + "annotatedProperty")) == rel and self.graph.value(ann, URI(owl + "annotatedTarget")) == tgt:
                 return ann
         return None
 
